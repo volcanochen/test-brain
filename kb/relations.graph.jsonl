@@ -1,0 +1,11 @@
+{"from": "ds.tms.test-activities", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
+{"from": "ds.tms.defects", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
+{"from": "ds.tms.cases", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
+{"from": "ds.tms.requirements", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
+{"from": "ds.tms.tasks", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
+{"from": "ds.tms.products", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
+{"from": "ds.tms.versions", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
+{"from": "ds.tms.functions", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
+{"from": "ds.tms.progress", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
+{"from": "ds.tms.test-activities", "rel": "consumes", "to": "ds.tms.versions", "origin": "inferred", "reason": "测试活动跟踪表「测试对象」为 link 字段指向版本表，提单消费版本信息", "needs_confirm": true}
+{"from": "ds.tms.defects", "rel": "derived_from", "to": "ds.tms.test-activities", "origin": "inferred", "reason": "缺陷在测试活动中发现并经「缺陷发现」link 关联，缺陷记录依赖提单存在", "needs_confirm": true}

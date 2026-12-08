@@ -1,0 +1,26 @@
+id: src.platform.tms
+type: source
+name: 测试提单系统
+aliases: [提单系统, TMS, 测试执行跟踪系统]
+kind: web                    # 飞书 Base 多维表格承载
+entry: https://jcnyk1c34cqg.feishu.cn/base/NkYnbKGkEaVy8FsGhuncLlzUnVd?table=tblG21dc32auSJ1D
+adapter: unknown             # 待定：可能走飞书开放接口
+auth_ref: unknown
+env: 外网
+owner: unknown
+datasets:                 # 反向索引，正主在 dataset 条目里
+  - ds.tms.test-activities
+  - ds.tms.defects
+  - ds.tms.cases
+  - ds.tms.requirements
+  - ds.tms.tasks
+  - ds.tms.products
+  - ds.tms.versions
+  - ds.tms.functions
+  - ds.tms.progress
+doc: |
+  主要的测试执行跟踪系统。每个提单是一次完整流程的跟踪：
+  测试需求方提测 → 测试组测试 → 与研发修复缺陷 → 发布报告 → 完成提测。
+source_quote: "主要的测试执行跟踪系统，每个提单是一次从测试需求方提测，到测试组进行测试，到和研发修复缺陷，最后到发布报告，完成提测的完整流程的跟踪。这是个外网环境系统。"
+ingested_at: 2026-12-08
+schema_version: 1

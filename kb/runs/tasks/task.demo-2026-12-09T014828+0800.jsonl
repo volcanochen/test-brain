@@ -1,0 +1,1 @@
+{"ts": "2026-12-09T01:48:28+0800", "agent": "unknown", "task": "task.demo", "params": {}, "steps": [{"step": 0, "kind": "fetch", "dataset": "ds.ok", "ok": false, "records": 0}, {"step": 1, "ok": false, "error": "实现缺失：adp.http.http_post"}], "ok": false}

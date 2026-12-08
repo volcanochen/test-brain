@@ -1,0 +1,333 @@
+id: ds.tms.cases
+type: dataset
+name: 测试用例表
+aliases:
+- 用例库
+- 测试用例
+located_in: src.platform.tms
+locator:
+  kind: api
+  base_token: NkYnbKGkEaVy8FsGhuncLlzUnVd
+  table_id: tblfDknD6rTWkc2p
+schema_summary:
+- field: 自动化负责人
+  field_id: fldGgHSLUP
+  type: user
+  multiple: true
+- field: 需求来源
+  field_id: fldBG0Fuz6
+  type: text
+- field: 用例描述
+  field_id: fld5Wx31fO
+  type: text
+- field: 预置条件
+  field_id: fldrJZAvRQ
+  type: text
+- field: 日志附件
+  field_id: fldyVL0awN
+  type: attachment
+- field: 自动化用例名字
+  field_id: fldxSlXNB7
+  type: text
+- field: 用例状态
+  field_id: fldSqWJ4oT
+  type: select
+  enum:
+  - 调查编写中
+  - 使用中
+  - 已废弃
+  - 使用中 (Linux校验完成)
+  - 使用中 (PEE校验完成)
+  - PEE无法支持
+  - 使用中 (RTOS校验完成)
+- field: 附件
+  field_id: fld6HKQaFl
+  type: attachment
+- field: 最后更新时间
+  field_id: fldsbI7tZ0
+  type: updated_at
+- field: 最后更新人
+  field_id: fldlredrcb
+  type: updated_by
+- field: 预期结果
+  field_id: fldHlPkvwa
+  type: text
+- field: 套件名称
+  field_id: fld7SSqRXx
+  type: text
+- field: 备注
+  field_id: fldhxWT2iL
+  type: text
+- field: 适用标签
+  field_id: fldgieYpW9
+  type: select
+  enum:
+  - PES
+  - PEE
+  - PHR
+  - PHS
+  - PHM
+  - RTOS
+  - 性能测试
+  - 功能测试
+  - 系统完整性检测
+  - 安全测试
+  - sysconfig.tar.gz
+  - PHM多app
+  - phm公共中间件
+  - PEE公共中间件
+  multiple: true
+- field: 类别L1
+  field_id: fldo1dhI1Y
+  type: select
+  enum:
+  - 功能测试
+  - 性能测试
+  - 可靠性测试
+  - 可用性测试
+  - 安全测试
+  - 兼容性测试
+  - 标准/合规测试
+  - 系统完整性检测
+  - 系统特性功能测试
+  - 异常测试
+  - 恢复测试
+  - 边界测试
+  - 安全测试
+  - 兼容性测试
+  - 标准/合规测试
+  - 异常测试
+  - 边界测试
+  - 恢复测试
+  - 配置测试
+  - 正向功能测试
+  - 反向异常测试
+  - 健壮性测试
+  - 功能测试（中间件）
+- field: 测试步骤
+  field_id: fldsTDdXRG
+  type: text
+- field: 类别L2
+  field_id: fldxIp0RUQ
+  type: select
+  enum:
+  - 安装升级
+  - 启动关闭
+  - 文件系统
+  - 进程管理
+  - 内存管理
+  - 设备驱动
+  - 用户界面
+  - 网络功能
+  - 安全功能
+  - 压力测试
+  - 负载测试
+  - 容量测试
+  - 稳定性测试
+  - '渗透测试 '
+  - 漏洞扫描
+  - 模糊测试
+  - 静态分析工具
+  - 实时性测试
+  - 固件安全测试
+  - 通信安全测试
+  - 硬件兼容性
+  - 软件兼容性
+  - 版本兼容性
+  - 功耗测试
+  - 可靠性测试
+  - 可用性测试
+  - 系统监控
+  - 安全审计测试
+  - 容器测试
+  - 应用管理
+  - 其他
+  - 日志功能
+  - 中间件
+  - 消息中间件
+  - 电鸿认证测试
+  - 一致性检测
+  - 合规性检测
+  - 完整性检测
+  - 系统基本功能
+  - kvm虚拟化
+  - 中断管理
+  - 初始化/配置
+  - 非法参数异常
+  - 正向功能
+  - 功能调用
+  - 数据完整性异常
+  - 重入恢复
+  - 反向异常
+  - 参数边界
+- field: 父记录
+  field_id: fldu46ZSda
+  type: link
+  link_table: tblfDknD6rTWkc2p
+- field: 中间件测试编号
+  field_id: fldiZSra9H
+  type: text
+- field: 新自动化路径
+  field_id: fldmdky0oE
+  type: text
+- field: 评审状态
+  field_id: fld9lWPMpZ
+  type: select
+  enum:
+  - 通过
+  - 不通过
+  - 其他
+  - 归档
+  - 废弃
+  - 脚本验证完成
+  - 新建
+- field: 父记录 2
+  field_id: fld5u4NeSO
+  type: link
+  link_table: tblfDknD6rTWkc2p
+- field: 层级
+  field_id: fldthyyWAx
+  type: select
+  enum:
+  - 电鸿系统内核
+  - 开源鸿蒙系统lite
+  - 内核系统 liteos-m
+  - 内核系统 linux
+  - 内核系统 liteos-a
+  - 电鸿公共中间件
+  - 电鸿行业中间件
+  - 开源鸿蒙系统
+- field: 多用途标签
+  field_id: fldzH46Sgf
+  type: select
+  enum:
+  - PEE固件最小集
+  - PEE特性验证
+  - PEE电鸿认证测试
+  - 中间件测试集
+  - 操作系统新建集
+  - 中间件测试最小集
+  - 缺陷修复验证集
+  - PEE2203固件集
+  - 鹰眼测试集
+  - Kselftest测试集
+  - LTP测试集
+  - PEE2403固件集
+  - RTOS测试集
+  - DTU测试集
+  - DTU测试最小集
+  - PEE通用集
+  - 通用系统测试
+  - PHM集成测试
+  - PHM通用测试
+  - PHM硬件专项测试
+  - PEE2203新增集
+  - PEE2403新增集
+  - PEE2403-DTU新增集
+  multiple: true
+- field: 测试对象
+  field_id: fldCXHWYi6
+  type: text
+- field: 模块
+  field_id: fldN4ZAcAo
+  type: select
+  enum:
+  - 启动引导 startup_lite
+  - 系统参数 startup_lite
+  - 能力管理 ability_lite
+  - 应用框架 appexecfwk_lite
+  - 网络通信 communication_lite
+  - 公共基础库 commonlibrary_lite
+  - KV 存储 distributeddatamgr_lite
+  - 安全密钥 security_lite
+  - 日志系统 hiviewdfx_lite
+  - 事件系统 hiviewdfx_lite
+  - 系统能力管理 distributed_schedule_lite
+  - 系统升级 update_lite
+  - IoT 硬件 iothardware_lite
+  - 设备认证 xts_lite
+  - 日志管理
+  - 任务调度模块
+  - 内存管理模块
+  - 中断管理模块
+  - 时钟定时器模块
+  - 文件管理模块
+  - 看门狗模块
+  - 低功耗管理模块
+  - 驱动外设模块
+  - ' 日志管理 '
+  - ' 任务调度模块 '
+  - ' 内存管理模块 '
+  - ' 中断管理模块 '
+  - ' 时钟定时器模块 '
+  - ' 文件管理模块 '
+  - ' 看门狗模块 '
+  - ' 低功耗管理模块 '
+  - ' 驱动外设模块 '
+  - 安全/HUKS
+  - POSIX
+  - 多媒体
+  - AI 引擎
+  - 全球化
+  - 传感器
+  - ' 启动引导 '
+  - ' 系统参数 '
+  - ' 能力管理 '
+  - ' 应用框架 '
+  - ' 网络通信 '
+  - ' 公共基础库 '
+  - ' KV 存储 '
+  - ' 安全/HUKS '
+  - ' 日志系统 '
+  - ' 事件系统 '
+  - ' 系统能力管理 '
+  - ' 系统升级 '
+- field: 测试用例编号
+  field_id: fldSIwvdSj
+  type: auto_number
+- field: 阶段
+  field_id: fldby0uSSY
+  type: select
+  enum:
+  - gc
+  - new
+- field: 提交人
+  field_id: fldHSGW3sH
+  type: user
+- field: 用例名称
+  field_id: fldjeGylmc
+  type: text
+- field: 是否自动化
+  field_id: fldsdIeFRK
+  type: select
+  desc: 能在流水线上执行自动完成
+  enum:
+  - 否
+  - 进行中
+  - 完全自动化
+  - 部分自动化
+  - 无法自动化
+  - 手工
+  - 手动
+  - RTOS测试集, DTU测试集
+- field: 负责人
+  field_id: fld8Qg5oXM
+  type: user
+  multiple: true
+freshness: realtime
+captured_at: '2026-12-08T22:50:52+08:00'
+status: active
+record_count: 3695
+fetch_via: adp.feishu-base.feishu_base_list_records   # 开发登记 2026-12-08：飞书 Base 只读取数，凭据 env://FEISHU_BASE_TOKEN
+doc: '测试用例主库。另有专题用例表：测试用例(12)、【QEMU】测试用例(63)、
+
+  【单架构】固件测试用例(190)、【双架构】固件测试用例(140)、台区终端新旧版本升级测试用例(47)。
+
+  注意：Base 中还有约 90 张「【TA_xxx】xxx测试」形式的每提单明细用例表，
+
+  为一次测试活动的执行记录副本，按提单动态创建，不逐张登记。
+
+  '
+source_quote: 原文未留档（本次为 API 观察登记）
+ingested_at: 2026-12-08
+schema_version: 1

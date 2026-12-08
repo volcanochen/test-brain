@@ -1,0 +1,145 @@
+id: ds.tms.requirements
+type: dataset
+name: 需求表
+aliases:
+- 需求管理
+- 需求列表
+located_in: src.platform.tms
+locator:
+  kind: api
+  base_token: NkYnbKGkEaVy8FsGhuncLlzUnVd
+  table_id: tbl8KJDwNHJec0Eb
+schema_summary:
+- field: 自动汇总
+  field_id: fldJDvMyMo
+  type: formula
+- field: 累计工作量(PM)
+  field_id: fldOC3lrEh
+  type: lookup
+- field: 进展更新
+  field_id: fld1nT6ZMk
+  type: text
+- field: 需求提出人
+  field_id: fldXx1k5R5
+  type: text
+- field: 提出时间
+  field_id: fldHU1AGV5
+  type: datetime
+- field: 估计工作量(PM)
+  field_id: fldPzTwYCb
+  type: number
+- field: 版本表
+  field_id: fldT47PgIF
+  type: link
+  link_table: tblj4P6EnFfU9GSm
+- field: 期望完成时间
+  field_id: fldbcXUXN4
+  type: datetime
+- field: 任务名
+  field_id: fldEyLsM05
+  type: lookup
+- field: 需求源联系人
+  field_id: fldzsQnh34
+  type: text
+- field: 需求编号
+  field_id: fldCOv4BM3
+  type: auto_number
+- field: 提出人
+  field_id: fldOMv8k6h
+  type: user
+  multiple: true
+- field: 需求ID
+  field_id: fld0WO2R1C
+  type: number
+  desc: 来源/上游系统的编号；结合"需求来源"字段填写。
+- field: 需求标题
+  field_id: fldjRPnHqZ
+  type: text
+- field: 需求状态
+  field_id: fldLFIjjSo
+  type: select
+  enum:
+  - 新建
+  - '评审中 '
+  - 已批准
+  - 进行中
+  - 已完成
+  - 已关闭
+  - 已拒绝
+- field: 项目进展汇报
+  field_id: fldQzWYbpt
+  type: link
+  link_table: tbl8uslZIw87sNt8
+- field: 任务表
+  field_id: fldk0oEEwm
+  type: link
+  link_table: tblRGxsznqwQE2mb
+- field: 对应项目
+  field_id: fld7S6pACk
+  type: link
+  desc: 一个需求可以对应多个项目（Project）
+  link_table: tbl4ZFd2QAa3lKFJ
+- field: 关联产品
+  field_id: fldEW8JPhw
+  type: link
+  link_table: tblGNwF26dN9ErTf
+- field: 优先级
+  field_id: fldctxj5pa
+  type: select
+  enum:
+  - 低
+  - 中
+  - 高
+- field: 需求描述
+  field_id: fldEXJxl2E
+  type: text
+- field: 负责人
+  field_id: fldOig5Bqz
+  type: user
+  multiple: true
+- field: 厂家
+  field_id: fldlaZuc8q
+  type: text
+- field: 最后更新时间
+  field_id: fldCFiCLEJ
+  type: updated_at
+- field: 需求来源
+  field_id: fld2AdqQ5x
+  type: select
+  enum:
+  - 兼容旧FEA表
+  - 评审通过导入
+  - 测试组提出
+  - 研发/测试内部提出
+  - 产品组提出
+  - 电鸿支持导入
+  - 高层划分
+- field: 需求来源描述
+  field_id: flduSGgTH4
+  type: text
+- field: 需求复杂度
+  field_id: fldWKwLlWF
+  type: select
+  desc: '复杂需求：REQ->PRJ->SPR->TSK
+
+    简单需求：REQ->TSK'
+  enum:
+  - 简单需求
+  - 复杂需求
+  - 长期需求
+  - 兼容旧FEA表
+- field: 规划文件
+  field_id: fldr3WxByL
+  type: text
+- field: 更新人
+  field_id: fldZcAhA3r
+  type: updated_by
+freshness: realtime
+captured_at: '2026-12-08T22:50:52+08:00'
+status: active
+record_count: 206
+fetch_via: adp.feishu-base.feishu_base_list_records   # 开发登记 2026-12-08：飞书 Base 只读取数，凭据 env://FEISHU_BASE_TOKEN
+doc: 需求主表。配套「需求管理状态 v0.1」配置表(7 行)。另有「需求单（outsource requirement）」外包需求单表。
+source_quote: 原文未留档（本次为 API 观察登记）
+ingested_at: 2026-12-08
+schema_version: 1

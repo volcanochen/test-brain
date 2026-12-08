@@ -1,0 +1,155 @@
+id: ds.tms.test-activities
+type: dataset
+name: 测试活动跟踪表
+aliases:
+- 测试活动跟踪
+- 提单列表
+- 测试提单表
+located_in: src.platform.tms
+locator:
+  kind: api
+  base_token: NkYnbKGkEaVy8FsGhuncLlzUnVd
+  table_id: tblG21dc32auSJ1D
+  entry_url: https://jcnyk1c34cqg.feishu.cn/base/NkYnbKGkEaVy8FsGhuncLlzUnVd?table=tblG21dc32auSJ1D
+schema_summary:
+- field: 测试UID
+  type: auto_number
+  desc: 提单唯一编号，格式 PH_TA_xxxxxx
+- field: 测试活动名称
+  type: text
+  desc: 提单名称
+- field: 状态
+  type: select
+  desc: 提单状态
+  enum:
+  - 未开始
+  - 进行中
+  - 测试完成（待评审）
+  - 已完成
+  - 暂停
+  - 已废弃
+  - 打回
+- field: 提测类型
+  type: select
+  desc: 测试类型
+  enum:
+  - 产品系统测试-全量
+  - 产品系统测试-增量
+  - 产品系统测试-特批
+  - 产品系统测试-送检
+  - 集成测试
+  - 模块测试
+  - 操作系统测试
+  - 操作系统测试-增量
+  - 其他测试
+- field: 结果
+  type: select
+  desc: 测试结论
+  enum:
+  - 通过
+  - 不通过
+  - 待评审
+  - 未出
+- field: 提测日期
+  type: datetime
+  desc: 提测时间
+- field: 开始时间
+  type: datetime
+  desc: 测试开始时间
+- field: 完成时间
+  type: datetime
+  desc: 测试完成时间
+- field: 预期交付日期
+  type: datetime
+  desc: 交付期限
+- field: 提测人
+  type: text
+  desc: 提测发起人
+- field: 负责人
+  type: user
+  desc: 测试负责人
+- field: 执行人
+  type: user_multi
+  desc: 测试执行人
+- field: 测试系统列表
+  type: select_multi
+  desc: 涉及系统
+  enum:
+  - PES
+  - PEE
+  - PHR
+  - PHS
+  - PHM
+  - RTOS
+- field: 测试对象
+  type: link
+  desc: 关联版本表(tblj4P6EnFfU9GSm)发布版本
+- field: 缺陷发现
+  type: link
+  desc: 关联缺陷表(tblsuU83TDRl1x3r)，该提单发现的缺陷
+- field: 关联任务
+  type: link
+  desc: 关联任务表(tblRGxsznqwQE2mb)
+- field: 加班记录
+  type: link
+  desc: 关联加班记录表(tbln5ojxDsfyTdrn)
+- field: 测试报告（URL）
+  type: url
+  desc: 测试报告外链
+- field: 测试活动记录（URL）
+  type: url
+  desc: 测试活动记录外链
+- field: 单元测试报告
+  type: text
+  desc: 单元测试报告链接
+- field: 相关发布链接
+  type: url
+  desc: 发布相关链接
+- field: 文档包
+  type: text
+  desc: 文档包位置
+- field: 待验证缺陷列表
+  type: text
+  desc: 待验证缺陷
+- field: 需求列表
+  type: text
+  desc: 需求清单
+- field: 变更记录
+  type: text
+  desc: 变更说明
+- field: 工作量（天）
+  type: formula
+  desc: 按开始/完成/加班/节假日自动计算
+- field: 试点发布
+  type: select
+  desc: 是否试点版本
+  enum:
+  - 试点版本不进入系统测试
+  - 正常版本
+- field: 附件
+  type: attachment
+  desc: 提单附件
+- field: 阶段
+  type: select
+  desc: 新旧阶段标记
+  enum:
+  - gc
+  - new
+- field: 符合筛选条件
+  type: formula
+  desc: 辅助筛选，统计口径见 formula 表达式
+freshness: realtime
+captured_at: '2026-12-08T22:50:52+08:00'
+status: active
+record_count: 573
+fetch_via: adp.feishu-base.feishu_base_list_records   # 开发登记 2026-12-08：飞书 Base 只读取数，凭据 env://FEISHU_BASE_TOKEN
+doc: '测试提单主表，一次提测的完整流程跟踪（提测→测试→缺陷修复→发布报告→完成）。
+
+  每行一个提单。关联的缺陷、任务、版本均为本 Base 内 link 字段。
+
+  完整 schema 共 44 字段，此处登记测试工作常用字段；全量字段以 API 实时读取为准。
+
+  '
+source_quote: 主要的测试执行跟踪系统，每个提单是一次从测试需求方提测，到测试组进行测试，到和研发修复缺陷，最后到发布报告，完成提测的完整流程的跟踪。
+ingested_at: 2026-12-08
+schema_version: 1

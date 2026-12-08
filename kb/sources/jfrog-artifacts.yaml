@@ -1,0 +1,15 @@
+id: src.internal.artifacts
+type: source
+name: 制品仓库
+aliases: [JFrog, 提测资料仓库, Artifactory]
+kind: web
+entry: http://jfrog.ph.local:8082/ui/repos/tree/General/pe
+adapter: unknown
+auth_ref: unknown
+env: 内网                    # 原文未明说，由域名推断
+owner: unknown
+datasets: []                 # 待登记：提测制品目录
+doc: 提测人用来存放提测资料等。
+source_quote: "提测人用来存放提测资料等。"
+ingested_at: 2026-12-08
+schema_version: 1

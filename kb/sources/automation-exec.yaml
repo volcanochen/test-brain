@@ -1,0 +1,17 @@
+id: src.internal.autoexec
+type: source
+name: 测试自动化执行系统
+aliases: [自动化执行系统, 自动化平台]
+kind: web
+entry: http://172.17.1.111:8051/
+adapter: unknown
+auth_ref: unknown
+env: 内网
+owner: unknown
+datasets: []                 # 待登记：测试报告、用例验证结果、测试环境
+doc: |
+  主要负责执行自动化测试，生成报告。测试用例验证也会在这进行。
+  维护测试环境也依赖这个系统。
+source_quote: "主要负责执行自动化测试，生成报告。测试用例验证也会在这进行。维护测试环境也依赖这个系统。属于内网系统。"
+ingested_at: 2026-12-08
+schema_version: 1

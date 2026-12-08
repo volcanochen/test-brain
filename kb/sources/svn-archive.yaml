@@ -1,0 +1,15 @@
+id: src.internal.svn-archive
+type: source
+name: 测试资料归档仓库
+aliases: [SVN 归档, 测试资料仓库]
+kind: file                   # SVN 仓库
+entry: http://172.17.1.122:8080/svn/repo/测试资料/03_公共中间件集成测试/
+adapter: unknown
+auth_ref: unknown
+env: 内网                    # 原文未明说，由内网 IP 推断
+owner: unknown
+datasets: []
+doc: 主要用来归档测试资料。
+source_quote: "主要用来归档测试资料。"
+ingested_at: 2026-12-08
+schema_version: 1

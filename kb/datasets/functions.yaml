@@ -1,0 +1,100 @@
+id: ds.tms.functions
+type: dataset
+name: 功能表
+aliases:
+- 功能管理
+- 功能清单
+located_in: src.platform.tms
+locator:
+  kind: api
+  base_token: NkYnbKGkEaVy8FsGhuncLlzUnVd
+  table_id: tblxSnky1n0iralK
+schema_summary:
+- field: 附件
+  field_id: fldOBPPm17
+  type: attachment
+- field: 创建时间
+  field_id: fldfJdSOlM
+  type: datetime
+- field: 状态
+  field_id: fldSECo7iJ
+  type: select
+  enum:
+  - 规划中
+  - 开发中
+  - 待测试
+  - 测试中
+  - 已验收
+  - 已发布
+  - 暂停/废弃
+  - 回滚
+- field: 最后更新时间
+  field_id: fld2hmDyAW
+  type: datetime
+- field: 提出人
+  field_id: fldpsLHv5k
+  type: user
+  multiple: true
+- field: 最后更新人
+  field_id: fldbnUxdDq
+  type: user
+  multiple: true
+- field: 功能编号
+  field_id: fldHymco74
+  type: auto_number
+- field: 发现源信息
+  field_id: fldERspIr0
+  type: text
+- field: 代码解决版本
+  field_id: fldAsx08qM
+  type: text
+  desc: git 仓库 + commit id
+- field: 发布版本
+  field_id: fldlSJQ6BC
+  type: link
+  desc: 在哪个发布版本上发布此功能
+  link_table: tblj4P6EnFfU9GSm
+- field: 期望完成时间
+  field_id: fldAI6QDKi
+  type: datetime
+- field: 来源补充
+  field_id: fld7PRuj6Q
+  type: text
+- field: 重复
+  field_id: fldTJ2WOTc
+  type: link
+  desc: 和这个缺陷记录重复的记录编号
+  link_table: tblxSnky1n0iralK
+- field: 功能详细描述
+  field_id: fldfm2QbXL
+  type: text
+- field: 进展更新
+  field_id: fldXPtuMjb
+  type: text
+- field: 任务关联
+  field_id: fldywIj9nl
+  type: link
+  link_table: tblRGxsznqwQE2mb
+- field: 优先级
+  field_id: fldYssnACk
+  type: select
+  enum:
+  - 低
+  - 中
+  - 高
+  - 台区终端系统升级包
+- field: 负责人
+  field_id: fldfxx5uth
+  type: user
+- field: 标题（feature）
+  field_id: fldqL9Utw2
+  type: text
+freshness: realtime
+captured_at: '2026-12-08T22:50:52+08:00'
+status: active
+record_count: 156
+fetch_via: adp.feishu-base.feishu_base_list_records   # 开发登记 2026-12-08：飞书 Base 只读取数，凭据 env://FEISHU_BASE_TOKEN
+doc: 功能主表。配套「功能管理状态 v0.1」配置表。可承载用例 ↔ 功能的 validates 关系（待与用例表字段核对后建边）。
+source_quote: 原文未留档（本次为 API 观察登记）
+ingested_at: 2026-12-08
+schema_version: 1

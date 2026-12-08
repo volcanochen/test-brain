@@ -1,0 +1,185 @@
+id: ds.tms.tasks
+type: dataset
+name: 任务表
+aliases:
+- 任务管理
+- 工作任务
+located_in: src.platform.tms
+locator:
+  kind: api
+  base_token: NkYnbKGkEaVy8FsGhuncLlzUnVd
+  table_id: tblRGxsznqwQE2mb
+schema_summary:
+- field: 需求名
+  field_id: fldAGvu9mO
+  type: lookup
+- field: 入口ID
+  field_id: fld5utGl13
+  type: text
+- field: 问题分析
+  field_id: fldKDItxCE
+  type: text
+- field: 进度v2
+  field_id: fldPmxy3ht
+  type: link
+  link_table: tblA7VRmq10qb6Ow
+- field: 优先级
+  field_id: fldST36Nwp
+  type: select
+  enum:
+  - 高
+  - 中
+  - 低
+- field: 进度更新
+  field_id: fldVN9p9hh
+  type: text
+- field: 检查
+  field_id: fldI1dWn8J
+  type: formula
+- field: 计划工作量(天)
+  field_id: fldAj8QwtD
+  type: number
+- field: 功能实现
+  field_id: fldZQEQb5a
+  type: link
+  link_table: tblxSnky1n0iralK
+- field: 创建时间
+  field_id: fldkSJ6hmk
+  type: datetime
+- field: 冲刺
+  field_id: fldcCEWixL
+  type: link
+  link_table: tblVvJtBVo2DGMxV
+- field: 任务id
+  field_id: fld50ytHdm
+  type: auto_number
+- field: 说明
+  field_id: fldJENIHvY
+  type: text
+- field: 进度检查
+  field_id: fldoH01059
+  type: formula
+- field: 项目
+  field_id: fldveEqOem
+  type: link
+  link_table: tbl4ZFd2QAa3lKFJ
+- field: 工单表（work order）
+  field_id: fldIEBjMp1
+  type: link
+  link_table: tblFhCWZigAtVK2n
+- field: 已经花费(小时)
+  field_id: fldXKi6GAk
+  type: lookup
+- field: 任务名
+  field_id: flddpULXWf
+  type: text
+- field: 开始日期
+  field_id: fldHTIdSFj
+  type: datetime
+- field: 贡献者
+  field_id: fldkhT7zt5
+  type: user
+  multiple: true
+- field: 耗时与计划时间对比
+  field_id: fldsTHkEc1
+  type: formula
+- field: 计划完成时间
+  field_id: fld7myNHHH
+  type: datetime
+- field: 附件
+  field_id: fldxm0fqAi
+  type: attachment
+- field: 问题描述
+  field_id: fldGX0QuOj
+  type: text
+- field: 父记录
+  field_id: fldKVmbZmF
+  type: link
+  link_table: tblRGxsznqwQE2mb
+- field: 剩余工作量(小时)
+  field_id: fldH55NoLP
+  type: number
+- field: 任务描述/分解
+  field_id: fldU3ASGDw
+  type: text
+- field: 完成日期
+  field_id: fldLVz20kx
+  type: datetime
+- field: 关联测试活动单号
+  field_id: fldxra0Rrc
+  type: link
+  link_table: tblG21dc32auSJ1D
+- field: 客户
+  field_id: fld4rNfeSr
+  type: text
+- field: 解决方案
+  field_id: fldw4CX5f1
+  type: text
+- field: 交付物
+  field_id: fldTD6Mdjl
+  type: text
+- field: 需求
+  field_id: flduMCkJMO
+  type: link
+  link_table: tbl8KJDwNHJec0Eb
+- field: 冲刺名称
+  field_id: fldkvG4h65
+  type: lookup
+- field: 关联/参考
+  field_id: fldFyHgMlj
+  type: text
+- field: 自动汇总
+  field_id: fldSL47TAO
+  type: formula
+- field: 客户对接人
+  field_id: fldi373hZL
+  type: text
+- field: 负责人
+  field_id: fldubywrgc
+  type: user
+  multiple: true
+- field: 团队
+  field_id: fldCxGKQkB
+  type: select
+  enum:
+  - 测试团队
+  - 研发团队
+- field: 项目名
+  field_id: fldqECalSM
+  type: lookup
+- field: 完成标准
+  field_id: fld72vitCU
+  type: text
+- field: 状态
+  field_id: fld9JCdkgo
+  type: select
+  enum:
+  - 未分配
+  - 进行中
+  - 暂停
+  - 已完成
+  - 未开始
+  - 已关闭
+  - 继续观察
+  - 新需求
+- field: 关联测试对象名
+  field_id: fldtWGOlYZ
+  type: lookup
+- field: 分类
+  field_id: fldoXd4rFG
+  type: select
+  enum:
+  - 客户bug
+  - 电鸿bug
+  - 咨询解答
+  - 指导
+  - 适配开发
+freshness: realtime
+captured_at: '2026-12-08T22:50:52+08:00'
+status: active
+record_count: 790
+fetch_via: adp.feishu-base.feishu_base_list_records   # 开发登记 2026-12-08：飞书 Base 只读取数，凭据 env://FEISHU_BASE_TOKEN
+doc: 任务主表，与测试活动跟踪表通过「关联任务」link 字段双向关联。配套「外包工作状态 v0.1」「工单表（work order）」。
+source_quote: 原文未留档（本次为 API 观察登记）
+ingested_at: 2026-12-08
+schema_version: 1

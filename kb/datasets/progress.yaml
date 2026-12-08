@@ -1,0 +1,72 @@
+id: ds.tms.progress
+type: dataset
+name: 进度表
+aliases:
+- 测试进度
+- 进度跟踪
+located_in: src.platform.tms
+locator:
+  kind: api
+  base_token: NkYnbKGkEaVy8FsGhuncLlzUnVd
+  table_id: tblA7VRmq10qb6Ow
+schema_summary:
+- field: 冲刺
+  field_id: fldKfB5VuB
+  type: lookup
+- field: ID
+  field_id: fldmth6JMb
+  type: auto_number
+- field: 人
+  field_id: fldbZW0241
+  type: user
+- field: 项目
+  field_id: fldgBi8YFC
+  type: lookup
+- field: 项目名
+  field_id: fldln8HF1X
+  type: lookup
+- field: 任务名
+  field_id: fldhGkgaKz
+  type: lookup
+- field: 父记录
+  field_id: fldhHDorV1
+  type: link
+  link_table: tblA7VRmq10qb6Ow
+- field: 时间
+  field_id: fldXjEkD77
+  type: datetime
+- field: 需求
+  field_id: fldWyvkoDn
+  type: lookup
+- field: 冲刺名
+  field_id: fldgsFshyl
+  type: lookup
+- field: 效果/原因
+  field_id: fldFaiwp5H
+  type: text
+  desc: 工作如何促进任务的推进？用来论证事情和时间花费的必要性。
+- field: 需求名
+  field_id: fldtm4MdwZ
+  type: lookup
+- field: 事
+  field_id: fldgfpN1UG
+  type: text
+- field: 工作量/小时
+  field_id: fldHU2EKZL
+  type: number
+- field: 状态
+  field_id: fldadhZZ7H
+  type: formula
+- field: 任务表
+  field_id: fldS33c5SX
+  type: link
+  link_table: tblRGxsznqwQE2mb
+freshness: realtime
+captured_at: '2026-12-08T22:50:52+08:00'
+status: active
+record_count: 2846
+fetch_via: adp.feishu-base.feishu_base_list_records   # 开发登记 2026-12-08：飞书 Base 只读取数，凭据 env://FEISHU_BASE_TOKEN
+doc: 进度明细表（记录数最多的主表）。配套「冲刺表(63)」「项目表(87)」「流转记录表(107)」「提测延期分析表(21)」「工作量评估模型(ing)」「节假日表(39)」「加班记录表(21)」。
+source_quote: 原文未留档（本次为 API 观察登记）
+ingested_at: 2026-12-08
+schema_version: 1

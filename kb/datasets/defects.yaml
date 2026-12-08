@@ -1,0 +1,196 @@
+id: ds.tms.defects
+type: dataset
+name: 缺陷表
+aliases:
+- 缺陷列表
+- 缺陷管理
+- Bug 列表
+located_in: src.platform.tms
+locator:
+  kind: api
+  base_token: NkYnbKGkEaVy8FsGhuncLlzUnVd
+  table_id: tblsuU83TDRl1x3r
+schema_summary:
+- field: 原因/结论
+  field_id: fldXi4FPFz
+  type: select
+  enum:
+  - 软件缺陷
+  - 重复
+  - 需求之外
+  - 信息不足
+  - 新需求
+  - 已经是无须修改
+  - 环境问题
+  - 范围之外
+  - 硬件问题
+  - 无法重现
+  - 使用问题
+  - 未处理
+- field: 测试跟踪表
+  field_id: fldVcRi43j
+  type: link
+  desc: 在哪个测试活动中发现的
+  link_table: tblG21dc32auSJ1D
+- field: 处理
+  field_id: fldh4INLFS
+  type: select
+  enum:
+  - 后续版本修复
+  - 需求确认
+  - 补充信息
+  - 参考关联缺陷
+  - 无需处理
+  - 增加新功能
+  - 软件缺陷
+- field: 研发负责人
+  field_id: fldfxx5uth
+  type: user
+- field: 厂家
+  field_id: fldbE4spwu
+  type: text
+  desc: 从外部提出的时候，需要填写哪个厂家
+- field: 其他信息（大文件通过URL提供）
+  field_id: fldrGZhVig
+  type: text
+- field: 最后更新时间
+  field_id: fld2hmDyAW
+  type: datetime
+- field: 最后更新人
+  field_id: fldbnUxdDq
+  type: updated_by
+- field: 重现/复现情况
+  field_id: fldFtn5MKG
+  type: text
+- field: 进展更新
+  field_id: fldXPtuMjb
+  type: text
+- field: 代码解决版本
+  field_id: fldAsx08qM
+  type: text
+  desc: 对应 git 仓库，commit id
+- field: 发布版本
+  field_id: fldlSJQ6BC
+  type: link
+  desc: 在哪个发布版本上已经解决此问题
+  link_table: tblj4P6EnFfU9GSm
+- field: 确认版本
+  field_id: fldD5pRoLk
+  type: link
+  desc: '问题有结论后填写；
+
+    已经确认在哪个版本存在或者引入。'
+  link_table: tblj4P6EnFfU9GSm
+- field: 优先级
+  field_id: fldYssnACk
+  type: select
+  enum:
+  - 低
+  - 中
+  - 高
+- field: 重复
+  field_id: fldTJ2WOTc
+  type: link
+  desc: 和这个缺陷记录重复的记录编号
+  link_table: tblsuU83TDRl1x3r
+- field: 提交人
+  field_id: fldpsLHv5k
+  type: user
+  multiple: true
+- field: 期望结果
+  field_id: fld91HhW5c
+  type: text
+- field: 标题（defect）
+  field_id: fldqL9Utw2
+  type: text
+- field: 外部提交人
+  field_id: fldq21RBJF
+  type: text
+- field: 状态
+  field_id: fldSECo7iJ
+  type: select
+  enum:
+  - 未处理
+  - 正在处理
+  - 已修复
+  - 推迟
+  - 已取消
+  - 已答复
+  - 已解决
+  - 关闭
+  - 等待用户
+- field: 发现源信息
+  field_id: fldERspIr0
+  type: text
+- field: 关联台区缺陷表
+  field_id: fldNrvCGDt
+  type: text
+  desc: '{序号} {表链接} //可通过“详情”->“导出” 自动填写'
+- field: 阶段
+  field_id: fldXjkCkza
+  type: select
+  enum:
+  - gc阶段
+  - new阶段
+- field: 实际结果
+  field_id: fld7HX2f9u
+  type: text
+- field: 发现测试类型
+  field_id: fldHl8vTYg
+  type: lookup
+- field: 缺陷编号
+  field_id: fldHymco74
+  type: auto_number
+- field: 其他关联
+  field_id: fldhsCquIl
+  type: text
+- field: 缺陷详细描述
+  field_id: fldfm2QbXL
+  type: text
+- field: 提交问题版本
+  field_id: fldzAjAqj9
+  type: link
+  desc: 在哪个版本发现的？
+  link_table: tblj4P6EnFfU9GSm
+- field: 结论描述
+  field_id: fldU4lNtjQ
+  type: text
+- field: 附件
+  field_id: fldOBPPm17
+  type: attachment
+- field: 期望解决时间
+  field_id: fldAI6QDKi
+  type: datetime
+- field: 提交方
+  field_id: fldhsYQy6I
+  type: select
+  enum:
+  - 电鸿测试组
+  - 厂家
+  - 研发
+  - 产品
+  - 未知
+- field: 关联子表名称
+  field_id: fldahr6OF2
+  type: select
+  desc: 根据[关联台区缺陷表]链接中的sheet参数(hash)映射的子表名称
+  enum:
+  - 系统固件缺陷汇总
+  - 集成测试缺陷汇总
+  - 配网应用缺陷汇总
+- field: 创建时间
+  field_id: fldfJdSOlM
+  type: datetime
+freshness: realtime
+captured_at: '2026-12-08T22:50:52+08:00'
+status: active
+record_count: 390
+fetch_via: adp.feishu-base.feishu_base_list_records   # 开发登记 2026-12-08：飞书 Base 只读取数，凭据 env://FEISHU_BASE_TOKEN
+doc: '缺陷登记主表。与测试活动跟踪表通过「缺陷发现」link 字段双向关联
+
+  （一个提单发现的缺陷都挂在这里）。另有配套「缺陷管理状态 v0.2」配置表(9 行)。
+
+  '
+source_quote: 每个提单是一次从测试需求方提测，到测试组进行测试，到和研发修复缺陷，最后到发布报告，完成提测的完整流程的跟踪。
+ingested_at: 2026-12-08
+schema_version: 1

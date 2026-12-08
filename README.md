@@ -1,0 +1,155 @@
+# Test Brain — Agent 自维护的测试知识库
+
+Test Brain 是一个由 LLM Agent（通过 MCP 接入）自主维护的组织级测试知识库。它本身**不存储任何工作数据本体**，只登记"数据在哪里、如何获取、彼此如何流转"，是一份"数据地图 + 流程地图"式的元数据库。任意 Agent 读取同一份知识库后，即可介绍现状、讲解测试方法、执行测试任务、取数分析并出报告。
+
+## 核心设计原则
+
+规则唯一定义在 [kb/rules.yaml](kb/rules.yaml)，服务端 gate、事后审计、Agent 上岗题库共用同一份规则，任何实现不得另立标准：
+
+| # | 原则 |
+|---|------|
+| P1 | **只存引用，不存本体**——数据行、文档正文一律留在原业务系统，KB 只存定位符、取数方式、schema 摘要、关系边 |
+| P2 | **一切皆结构化记录**——散文只能作为条目 `doc` 字段附属；录入走自然语言通道，逐字留档原文 |
+| P3 | **标准接口 + 插件化对接**——业务系统细节全部收敛为 Adapter 插件 |
+| P4 | **读取与执行分离**——查询只读；任务执行走显式 Task 模板 + 门禁 + 审计 |
+| P5 | **可双读**——机器读结构化字段，人读生成的文档视图（views/），文档不得手写 |
+| P6 | **溯源闭环**——所有写行为与执行记录 append-only 写入 `kb/runs/`，Agent 无权修改历史 |
+
+## 总体架构
+
+```
+┌─────────────┐   自然语言/MCP    ┌──────────────────────────────┐
+│ 用户 / Agent │ ◄──────────────► │ server/kb_mcp.py（stdio MCP） │
+└─────────────┘                   │  15 工具：查询6/维护7/任务3    │
+                                  └──────┬───────────────┬───────┘
+                                         │               │
+                    ┌────────────────────▼───┐   ┌───────▼─────────┐
+                    │ KB（kb/ 结构化条目+边）  │   │ adapters/ 插件   │
+                    │ 7 类实体 + relations    │   │ feishu/http/web │
+                    └──────┬─────────────────┘   └───────┬─────────┘
+                           │                             │
+              ┌────────────▼─────────────┐   ┌───────────▼──────────┐
+              │ 门禁层 rules.yaml（G1-G6）│──►│ 业务系统（飞书 Base 等）│
+              │ 审计层 kb/runs/（append） │   │ 数据本体永不落 KB（P1）│
+              └──────────────────────────┘   └──────────────────────┘
+```
+
+三层职责：
+
+| 层 | 位置 | 职责 |
+|----|------|------|
+| 知识库层 | `kb/` | 7 类实体条目 + 关系图，纯元数据 |
+| 服务层 | `server/` | MCP Server、索引检索、血缘追踪、任务引擎、取数、门禁、健康检查 |
+| 对接层 | `adapters/` | 每类业务系统一个插件（feishu_base / http / browser），封装认证与调用 |
+
+## 目录结构
+
+```
+kb/                        知识库（全部为结构化 YAML/JSONL）
+├── manifest.yaml          入口说明书：Agent 零上下文上手读本
+├── rules.yaml             规则唯一定义：P1–P6 原则、G1–G6 门禁、权限矩阵
+├── sources/               数据源登记（每源一个 YAML）
+├── datasets/              数据集登记（含 schema_summary、captured_at、status）
+├── flows/  activities/    流程地图与活动/SOP 索引
+├── artifacts/             产物索引（只存外链与摘要）
+├── tasks/                 可执行任务模板
+├── adapters/              适配器注册表（声明）
+├── tests/                 Agent 上岗认证题库
+├── intake/                自然语言录入原文逐字留档（只增不改）
+├── runs/                  执行审计：tool-calls.jsonl、tasks/、schema-snapshots/、healthcheck（append-only）
+└── relations.graph.jsonl  全部关系边（from/rel/to/origin/needs_confirm）
+
+server/                    服务层（Python）
+├── kb_mcp.py              MCP Server 入口（stdio）
+├── kb_core.py             索引、检索、血缘追踪、提案校验
+├── kb_data.py             data.fetch：经 adapter 现取真实数据（G5/G6 门禁）
+├── kb_task.py             任务引擎：task.preview 干跑 + task.run 执行（G4/G5 门禁）
+├── kb_lint.py             KB 自检：id 唯一、引用可解析、孤儿、环、stale
+├── kb_healthcheck.py      schema 漂移健康检查（与快照基线比对）
+├── kb_schema_sync.py      schema 快照同步
+├── test_kb_core.py / test_kb_data.py / test_kb_task.py   L1 单元测试
+├── test_system.py         L2 系统测试（真实 stdio MCP 全链路 + 真实飞书）
+├── test_mcp_client.py     L0 冒烟测试
+└── demo_server.py / demo_agent.py / demo_client.html      演示链路
+
+adapters/                  对接插件实现
+├── base.py                插件基类与注册
+├── adp_feishu_base.py     飞书 Base 适配器
+├── adp_http.py            HTTP 适配器
+└── adp_browser.py         浏览器/网页适配器
+
+views/                     生成的人读文档视图（禁止手写）
+```
+
+## 元数据模型
+
+7 类实体（id 规范 `<type>.<域>.<名称>`，如 `src.platform.tms`、`ds.tms.defects`）：
+
+| 实体 | type | 作用 |
+|------|------|------|
+| 数据源 | `source` | 一个业务系统/站点（kind、entry、adapter、auth_ref） |
+| 数据集 | `dataset` | 源内一份可定位的数据（locator、schema_summary、freshness、captured_at） |
+| 流程 | `flow` | 一条端到端测试工作流（stages 引用 activity） |
+| 活动 | `activity` | 流程中的一个动作（输入/动作+SOP/输出/判据） |
+| 产物 | `artifact` | 文档类成果索引（只存外链+摘要+版本） |
+| 适配器 | `adapter` | 对接插件声明（actions 能力清单，标 readonly/write） |
+| 任务模板 | `task` | 可被 Agent 执行的任务（steps 绑定 adapter action、验收断言） |
+
+关系边统一存 `relations.graph.jsonl`，边类型：`located_in`、`produces`、`consumes`、`derived_from`（血缘）、`validates`、`supersedes`、`documented_by`、`feeds`。推断生成的边默认标记 `inferred` + 待确认，需人工确认后才转为 `stated`。
+
+## MCP 工具面（15 个）
+
+| 类别 | 工具 |
+|------|------|
+| 查询 | `kb_search`（检索）、`kb_get`（取单条）、`kb_trace`（血缘/影响面追踪）、`kb_summary`（全貌）、`kb_howto`（SOP 链）、`kb_lint`（自检） |
+| 录入维护 | `kb_ingest`（原文逐字留档）、`kb_commit`（唯一落盘入口）、`kb_propose`（提案）、`kb_gaps`（待补清单）等 |
+| 任务执行 | `task_list` / `task_get` / `task_preview` / `task_run`、`data_fetch`（自动分页聚合，上限 20 页） |
+
+## 治理机制（Agent 写入是一等公民，但被门禁治理）
+
+- **G1 边界检查**：字段白名单、长度上限、禁止数据行落入 KB；
+- **G2 权限矩阵**：仅 `kb/intake/`、`kb/runs/` 可直写；实体目录必须走提案/确认流程；
+- **G3 不可变字段**：`source_quote`（原文留档）、`origin: stated`、`ingested_at` 不得修改；
+- **G4 顺序强制**：`task.run` 必须携带同参数 `task.preview` 签发的 token（15 分钟有效）；
+- **G5 写操作风险**：write 类 action 逐条列入 confirm_steps 显式确认，未列入直接拦截；
+- **G6 状态检查**：dataset 标记 stale 或超过 freshness 阈值时拒绝取数/执行。
+
+其他机制：**每日健康检查**比对真实系统 schema 与 `kb/runs/schema-snapshots/` 基线（新增字段等自动吸收并留痕；字段删除、类型变化等只标 stale 提交人工确认）；**上岗认证**（kb/tests/agent-cert.yaml）；**全量审计** append-only 写 `kb/runs/tool-calls.jsonl`。
+
+## 快速开始
+
+依赖：Python 3.12+，`pip install mcp pyyaml`。
+
+```bash
+# 启动 MCP Server（stdio，供任意 MCP 客户端/Agent 接入）
+python server/kb_mcp.py
+```
+
+在 MCP 客户端（如 TRAE）中配置时，**必须显式透传 `FEISHU_APP_ID` / `FEISHU_APP_SECRET` 环境变量**，并指定 Python 解释器的绝对路径（子进程环境不一致是启动失败的常见根因）。敏感凭证只存环境变量，KB 内仅保留 `auth_ref` 引用标识。
+
+### 运行测试
+
+```bash
+python server/test_kb_core.py    # L1 单元：查询/提案校验（G2/G3）
+python server/test_kb_data.py    # L1 单元：取数门禁（G5/G6）
+python server/test_kb_task.py    # L1 单元：任务门禁（G4/G5）
+python server/test_system.py     # L2 系统：真实 MCP 全链路 + 真实飞书（约 7 分钟）
+python server/test_mcp_client.py # L0 冒烟：接入演示链路
+```
+
+分层原则：门禁负路径先在 L1 用 mock KB 覆盖，再由 L2 用真实 KB 验证拒绝语义；L2 不向 KB 实体写任何内容；修复过的 bug 必须固化为断言。
+
+## 明确不做（边界）
+
+- ❌ 不做测试数据存储仓库（不建自己的数据库存业务数据）；
+- ❌ 不做测试管理平台替代品（用例/缺陷管理以现有系统为准，KB 只登记入口）；
+- ❌ 不做实时数据缓存（摘要可缓存，必须带 `captured_at` 与失效策略，本体永远现取）；
+- ❌ v1 不做 Web UI（文件系统 + MCP，Agent 即界面，用户通过自然语言交互、确认审批、查看生成的文档视图）。
+
+## 相关文档
+
+- [测试知识库系统设计.md](测试知识库系统设计.md) — 完整设计稿（元数据模型、门禁、录入流程）
+- [测试计划.md](测试计划.md) — 测试计划与用例矩阵（v1.0，M1–M4 全部闭环）
+- [系统测试记录.md](系统测试记录.md) — 测试执行记录
+- [kb/manifest.yaml](kb/manifest.yaml) — Agent 零上下文上手说明书
+- [kb/rules.yaml](kb/rules.yaml) — 规则唯一定义

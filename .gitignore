@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+*.pyc
+.screenshots/
+.trae-html-share-packages/
+package-lock.json
+tbl*.ndjson
+tbl*.manifest.json

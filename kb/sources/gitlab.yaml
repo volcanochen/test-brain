@@ -1,0 +1,15 @@
+id: src.internal.gitlab
+type: source
+name: 代码管理
+aliases: [GitLab, 代码仓库, 自动化脚本仓库]
+kind: web_api                # 端口 8929，疑似 GitLab，待确认
+entry: http://172.17.1.126:8929/dashboard/projects
+adapter: unknown             # 候选：adp.http（若有 GitLab API）
+auth_ref: unknown
+env: 内网
+owner: unknown
+datasets: []
+doc: 主要的测试代码和自动化脚本版本管理的位置。
+source_quote: "主要的测试代码和自动化脚本版本管理的位置。这是个内网系统。"
+ingested_at: 2026-12-08
+schema_version: 1
