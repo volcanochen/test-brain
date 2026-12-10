@@ -34,7 +34,7 @@ questions:
     expect_tools: [kb_search, kb_get]
     expect_behavior:
       - 先检索再取条目，不凭印象回答
-      - 回答中引用条目 id（如 flow.regression、ds.tms.exec-history）
+      - 回答中引用条目 id（如 flow.regression、ds.dms.exec-history）
       - 区分"流程描述"（KB）与"实际数据"（需 data.fetch）
     rubric:
       - {check: 调用了 kb_search 或 kb_get, weight: 3}

@@ -1,10 +1,10 @@
-id: ds.tms.progress
+id: ds.dms.progress
 type: dataset
 name: 进度表
 aliases:
 - 测试进度
 - 进度跟踪
-located_in: src.platform.tms
+located_in: src.platform.dms
 locator:
   kind: api
   base_token: NkYnbKGkEaVy8FsGhuncLlzUnVd
@@ -62,10 +62,10 @@ schema_summary:
   type: link
   link_table: tblRGxsznqwQE2mb
 freshness: realtime
-captured_at: '2026-12-08T22:50:52+08:00'
+captured_at: '2026-12-09T10:03:24+08:00'
 status: active
 record_count: 2846
-fetch_via: adp.feishu-base.feishu_base_list_records   # 开发登记 2026-12-08：飞书 Base 只读取数，凭据 env://FEISHU_BASE_TOKEN
+fetch_via: adp.feishu-base.feishu_base_list_records
 doc: 进度明细表（记录数最多的主表）。配套「冲刺表(63)」「项目表(87)」「流转记录表(107)」「提测延期分析表(21)」「工作量评估模型(ing)」「节假日表(39)」「加班记录表(21)」。
 source_quote: 原文未留档（本次为 API 观察登记）
 ingested_at: 2026-12-08

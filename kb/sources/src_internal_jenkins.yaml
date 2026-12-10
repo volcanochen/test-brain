@@ -1,0 +1,15 @@
+aliases:
+- Jenkins
+- CI
+captured_at: '2026-12-09T22:31:00+08:00'
+doc: 自动化测试运行的主要载体（管理员口述）；流水线用例在 Jenkins 上执行。入口 URL/凭据待补；无 dataset 落点（运行时系统）。
+env: unknown
+id: src.internal.jenkins
+ingested_at: '2026-12-09'
+kind: web_api
+locator: {}
+name: Jenkins（自动化测试运行载体）
+schema_version: 1
+source_quote: 自然的，也开始出现了jenkins，所谓自动化测试运行的主要载体。
+status: active
+type: source

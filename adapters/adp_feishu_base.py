@@ -254,6 +254,33 @@ def _match_dates(fields: dict, date_conds: list) -> bool:
     return ok
 
 
+def feishu_base_list_tables(params: dict, ctx: dict) -> dict:
+    """列出 Base 下全部数据表（GET /bitable/v1/apps/{base_token}/tables，只读分页取全）。
+    params: {base_token, page_size?}
+    返回 {ok, tables: [{table_id, name}], total}。供集合类 dataset（如活动记录表族）
+    枚举同族表与 kb_healthcheck 覆盖面核对。"""
+    t = _tenant_token(ctx)
+    if not t["ok"]:
+        return t
+    tables, page_token = [], None
+    for _ in range(50):  # 分页上限保护：单 Base 最多 5000 页不可能，50 页×100 足够
+        url = (f"{HOST}/open-apis/bitable/v1/apps/{params['base_token']}/tables"
+               f"?page_size={params.get('page_size', 100)}")
+        if page_token:
+            url += f"&page_token={page_token}"
+        r = _request(url, t["token"])
+        if not r["ok"]:
+            return r
+        data = r["body"].get("data") or {}
+        tables += [{"table_id": it.get("table_id"), "name": it.get("name")}
+                   for it in (data.get("items") or [])]
+        if not data.get("has_more") or not data.get("page_token"):
+            break
+        page_token = data["page_token"]
+    return {"ok": True, "tables": tables, "total": len(tables),
+            "meta": {"fetched_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}}
+
+
 def feishu_base_list_fields(params: dict, ctx: dict) -> dict:
     """params: {base_token, table_id}。供 healthcheck 做 schema 比对。"""
     t = _tenant_token(ctx)
@@ -266,6 +293,65 @@ def feishu_base_list_fields(params: dict, ctx: dict) -> dict:
         return r
     items = (r["body"].get("data") or {}).get("items") or []
     return {"ok": True, "fields": items}
+
+
+def feishu_base_rename_table(params: dict, ctx: dict) -> dict:
+    """重命名 Base 内数据表（PATCH /bitable/v1/apps/{app_token}/tables/{table_id}，写操作）。
+    params: {base_token, table_id, new_name}
+    仅允许"补【TA号】前缀"类改名：新名必须包含旧名主体（防误改其他表）。"""
+    t = _tenant_token(ctx)
+    if not t["ok"]:
+        return t
+    import re as _re
+    old_core = _re.sub(r"【[^】]*】\s*", "", params.get("old_name") or "")
+    new_name = params.get("new_name") or ""
+    if old_core and old_core not in new_name:
+        return {"ok": False, "status": "rename_guard",
+                "detail": f"改名保护：新名必须包含旧名主体（去掉【TA号】前缀后的「{old_core}」）"}
+    req = urllib.request.Request(
+        f"{HOST}/open-apis/bitable/v1/apps/{params['base_token']}/tables/{params['table_id']}",
+        method="PATCH",
+        data=json.dumps({"name": new_name}).encode("utf-8"),
+        headers={"Authorization": f"Bearer {t['token']}",
+                 "Content-Type": "application/json; charset=utf-8"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            body = json.loads(resp.read().decode("utf-8", errors="replace"))
+        if body.get("code") != 0:
+            return {"ok": False, "status": body.get("code"), "detail": f"code={body.get('code')} msg={body.get('msg')}"}
+        return {"ok": True, "table_id": params["table_id"], "name": (body.get("data") or {}).get("name"),
+                "meta": {"renamed_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}}
+    except urllib.error.HTTPError as e:
+        return {"ok": False, "status": e.code, "detail": f"HTTP {e.code}: {e.read().decode('utf-8', errors='replace')[:200]}"}
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        return {"ok": False, "status": None, "detail": f"连接失败：{e}"}
+
+
+def feishu_base_update_record(params: dict, ctx: dict) -> dict:
+    """更新单条记录的指定字段（PUT /bitable/v1/apps/{app_token}/tables/{table_id}/records/{record_id}，写操作）。
+    params: {base_token, table_id, record_id, fields: {字段名: 值}}
+    仅支持文本/超链接字段：值为字符串或 {link, text} 列表。"""
+    t = _tenant_token(ctx)
+    if not t["ok"]:
+        return t
+    req = urllib.request.Request(
+        f"{HOST}/open-apis/bitable/v1/apps/{params['base_token']}"
+        f"/tables/{params['table_id']}/records/{params['record_id']}",
+        method="PUT",
+        data=json.dumps({"fields": params["fields"]}).encode("utf-8"),
+        headers={"Authorization": f"Bearer {t['token']}",
+                 "Content-Type": "application/json; charset=utf-8"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            body = json.loads(resp.read().decode("utf-8", errors="replace"))
+        if body.get("code") != 0:
+            return {"ok": False, "status": body.get("code"), "detail": f"code={body.get('code')} msg={body.get('msg')}"}
+        return {"ok": True, "record_id": params["record_id"],
+                "meta": {"updated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}}
+    except urllib.error.HTTPError as e:
+        return {"ok": False, "status": e.code, "detail": f"HTTP {e.code}: {e.read().decode('utf-8', errors='replace')[:200]}"}
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        return {"ok": False, "status": None, "detail": f"连接失败：{e}"}
 
 
 def healthcheck(ctx: dict) -> dict:

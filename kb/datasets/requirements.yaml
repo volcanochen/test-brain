@@ -1,10 +1,10 @@
-id: ds.tms.requirements
+id: ds.dms.requirements
 type: dataset
 name: 需求表
 aliases:
 - 需求管理
 - 需求列表
-located_in: src.platform.tms
+located_in: src.platform.dms
 locator:
   kind: api
   base_token: NkYnbKGkEaVy8FsGhuncLlzUnVd
@@ -135,10 +135,10 @@ schema_summary:
   field_id: fldZcAhA3r
   type: updated_by
 freshness: realtime
-captured_at: '2026-12-08T22:50:52+08:00'
+captured_at: '2026-12-09T10:03:26+08:00'
 status: active
 record_count: 206
-fetch_via: adp.feishu-base.feishu_base_list_records   # 开发登记 2026-12-08：飞书 Base 只读取数，凭据 env://FEISHU_BASE_TOKEN
+fetch_via: adp.feishu-base.feishu_base_list_records
 doc: 需求主表。配套「需求管理状态 v0.1」配置表(7 行)。另有「需求单（outsource requirement）」外包需求单表。
 source_quote: 原文未留档（本次为 API 观察登记）
 ingested_at: 2026-12-08

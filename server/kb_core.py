@@ -150,6 +150,18 @@ def kb_trace(entry_id: str, direction: str = "both", depth: int = 5,
     fwd_all, rev_all = _adjacency(edges, confirmed_only=False)
     fwd, rev = _adjacency(edges, confirmed_only=True)
 
+    def _add_bidirectional(fwd_map, rev_map):
+        """bidirectional: true 的边允许反向行走：在正向邻接补反向入口、
+        反向邻接补正向入口。原边记录不变，仅行走层扩展。"""
+        for e in edges:
+            if "_error" in e or not e.get("bidirectional"):
+                continue
+            fwd_map.setdefault(e["to"], []).append(e)
+            rev_map.setdefault(e["from"], []).append(e)
+
+    _add_bidirectional(fwd, rev)
+    _add_bidirectional(fwd_all, rev_all)
+
     def walk(adj, start, max_depth, forward):
         seen, out = {(start, 0)}, []
         frontier = [(start, 0)]
@@ -176,8 +188,18 @@ def kb_trace(entry_id: str, direction: str = "both", depth: int = 5,
     if direction in ("downstream", "both"):
         result["paths"] += walk(use_fwd, entry_id, depth, forward=True)
 
+    # 双向边会被正/反两个方向的行走各命中一次，按 (from,rel,to) 去重
+    dedup, seen_edge = [], set()
+    for p in result["paths"]:
+        key = (p["from"], p["rel"], p["to"])
+        if key not in seen_edge:
+            seen_edge.add(key)
+            dedup.append(p)
+    result["paths"] = dedup
+
     if not include_pending:
-        confirmed_nodes = {p["from"] for p in result["paths"]} | {p["to"] for p in result["paths"]} | {entry_id}
+        confirmed_nodes = ({p["from"] for p in result["paths"]}
+                           | {p["to"] for p in result["paths"]} | {entry_id})
         pending = []
         for e in edges:
             if "_error" in e:
@@ -448,9 +470,12 @@ def apply_propose(diff: dict, approved_by: str, kb_dir: Path = KB_DIR) -> dict:
             raise KbError(f"apply: 条目不存在 {u['id']}")
         f = Path(e["_path"])
         clean = {k: v for k, v in e.items() if not k.startswith("_")}
-        for k, v in u.items():
-            if k != "id":
-                clean[k] = v
+        # 契约：update = {id, fields: {...}}；fields 子字典逐字段合并到顶层
+        patch = u.get("fields") if isinstance(u.get("fields"), dict) else {}
+        if not patch:
+            patch = {k: v for k, v in u.items() if k != "id"}
+        for k, v in patch.items():
+            clean[k] = v
         f.write_text(yaml.safe_dump(clean, allow_unicode=True, sort_keys=False), encoding="utf-8")
         written["files"].append(str(f))
     with (kb_dir / "relations.graph.jsonl").open("a", encoding="utf-8") as fh:

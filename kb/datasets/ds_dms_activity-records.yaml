@@ -1,0 +1,47 @@
+aliases:
+- 活动记录文件
+- 测试活动记录
+captured_at: '2026-12-09T22:20:00+08:00'
+doc: '测试活动记录表（集合）：每次提测的用例执行记录，以同构表形式嵌入 DMS Base 内（一族表，样本表 tblfPfRE8X7UX2Nw）。是活动跟踪表与用例表之间的关联桥：活动跟踪表只能经由本表关联到测试用例（管理员澄清
+  2026-12-09）。归档到 SVN 归档仓库。
+
+  命名标准（管理员 2026-12-10）：位于「测试活动记录_#1」「测试活动记录_#2」文件夹下，表名格式【{TA号}】{测试名称}，TA号为 PH_TA_/PEE_TA_/TA_
+  + 数字。识别正则：^【(PH_TA|PEE_TA|TA)_\d+\s*】。2026-12-10 清理后实测：Base 111 表，符合标准 80 张（PEE_TA
+  50、PH_TA 16、TA 14），旧命名残留 0。例外清单：已清空——009~020 十张历史不规范表由管理员于 2026-12-10 删除。历史改名记录（管理员确认）：电鸿RTOS表→【PH_TA_000718】（table_id
+  硬证据）、台区 V2.1.16/17→【PH_TA_000695】/【PH_TA_000704】（文本匹配+管理员确认），并把 base 链接写回这两条活动的「测试活动记录（URL）」字段。枚举工具：adp.feishu-base.feishu_base_list_tables。'
+fetch_via: adp.feishu-base.feishu_base_list_records
+freshness: realtime
+id: ds.dms.activity-records
+ingested_at: '2026-12-09'
+located_in: src.platform.dms
+locator:
+  base_token: NkYnbKGkEaVy8FsGhuncLlzUnVd
+  kind: api
+  note: '一族同构表，每活动一张；样本表 table_id: tblfPfRE8X7UX2Nw'
+  table_id: tblfPfRE8X7UX2Nw
+name: 测试活动记录表（集合）
+record_count: 3
+schema_summary:
+- desc: 样本表观察；同族表字段可能略有差异，待补
+  field: 前置条件
+  type: text
+- field: 执行人
+  type: user
+- field: 执行时间
+  type: datetime
+- field: 执行环境
+  type: text
+- desc: 观察值含：通过
+  field: 执行结果
+  type: select
+- desc: 待补；field_id 抓取待修
+  field: 多用途标签
+  type: text
+schema_version: 1
+source_quote: 活动记录文件 我觉得也应该属于一个dataset吧，他是嵌入在该dms base里面的另外的表格，例如 https://jcnyk1c34cqg.feishu.cn/base/NkYnbKGkEaVy8FsGhuncLlzUnVd?table=tblfPfRE8X7UX2Nw&view=vewKchOJre
+  。他是多个这这样的文件的集合。
+status: active
+type: dataset
+fields:
+  doc: 测试活动记录表（集合）：每次提测的用例执行记录，以同构表形式嵌入 DMS Base 内（一族表，样本表 tblfPfRE8X7UX2Nw）。是活动跟踪表与用例表之间的关联桥：活动跟踪表只能经由本表关联到测试用例（管理员澄清
+    2026-12-09）。记录用例集合与执行结果。归档到 SVN 归档仓库（管理员 2026-12-09）。

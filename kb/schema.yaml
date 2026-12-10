@@ -78,7 +78,8 @@ types:
 relations:
   file: kb/relations.graph.jsonl
   edge_required_fields: [from, rel, to, origin]
-  allowed_rel: [located_in, produces, consumes, derived_from, validates, supersedes, documented_by, feeds]
+  allowed_rel: [located_in, produces, consumes, derived_from, validates, supersedes, documented_by, feeds, references]
+  # 2026-12-09 新增 references：dataset→dataset 条目级关联（A 表条目关联 B 表一个或多个条目），枚举扩容经系统管理员确认（kb/intake/2026-12-09-213024-ingest.md）
   allowed_origin: [stated, inferred]
   inferred_must_have: [reason, needs_confirm]
 

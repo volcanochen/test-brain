@@ -1,10 +1,11 @@
-id: ds.tms.cases
+id: ds.dms.testcases
 type: dataset
 name: 测试用例表
 aliases:
 - 用例库
 - 测试用例
-located_in: src.platform.tms
+- ds.dms.cases（旧id）
+located_in: src.platform.dms
 locator:
   kind: api
   base_token: NkYnbKGkEaVy8FsGhuncLlzUnVd
@@ -315,10 +316,10 @@ schema_summary:
   type: user
   multiple: true
 freshness: realtime
-captured_at: '2026-12-08T22:50:52+08:00'
+captured_at: '2026-12-09T10:03:20+08:00'
 status: active
 record_count: 3695
-fetch_via: adp.feishu-base.feishu_base_list_records   # 开发登记 2026-12-08：飞书 Base 只读取数，凭据 env://FEISHU_BASE_TOKEN
+fetch_via: adp.feishu-base.feishu_base_list_records
 doc: '测试用例主库。另有专题用例表：测试用例(12)、【QEMU】测试用例(63)、
 
   【单架构】固件测试用例(190)、【双架构】固件测试用例(140)、台区终端新旧版本升级测试用例(47)。

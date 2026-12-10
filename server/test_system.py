@@ -64,7 +64,7 @@ async def run_all(session: ClientSession):
     hits = jtext(await session.call_tool("kb_search", {"query": "测试用例"}))["hits"]
     check("kb_search 全文命中", len(hits) > 0)
 
-    hits_t = jtext(await session.call_tool("kb_search", {"query": "TMS", "type": "dataset"}))["hits"]
+    hits_t = jtext(await session.call_tool("kb_search", {"query": "DMS", "type": "dataset"}))["hits"]
     check("kb_search type 过滤生效", hits_t and all(
         h["id"].startswith("ds.") for h in hits_t))
 
@@ -72,17 +72,34 @@ async def run_all(session: ClientSession):
     check("kb_search 无命中返回空列表", hits_0 == [])
 
     # 回归：曾因 date 字段 JSON 序列化崩溃的条目
-    g = jtext(await session.call_tool("kb_get", {"id": "ds.tms.test-activities"}))
+    g = jtext(await session.call_tool("kb_get", {"id": "ds.dms.test-activities"}))
     check("kb_get 含 date 字段条目可序列化（回归）", "error" not in g and g.get("id"))
 
     g_err = jtext(await session.call_tool("kb_get", {"id": "no.such.entry"}))
     check("kb_get 不存在 id 返回 error", "error" in g_err)
 
-    tr = jtext(await session.call_tool("kb_trace", {"id": "ds.tms.cases", "direction": "both"}))
+    tr = jtext(await session.call_tool("kb_trace", {"id": "ds.dms.testcases", "direction": "both"}))
     check("kb_trace 返回路径", isinstance(tr.get("paths"), list))
 
     tr_err = jtext(await session.call_tool("kb_trace", {"id": "no.such.entry"}))
     check("kb_trace 不存在 id 返回 error", "error" in tr_err)
+
+    # 回归（2026-12-09 KB 扩容口述录入）：① 检索命中活动记录表；② references 边可追且不重复；③ 更名条目可取
+    hits_r = jtext(await session.call_tool("kb_search", {"query": "references"}))["hits"]
+    hits_a = jtext(await session.call_tool("kb_search", {"query": "测试活动记录表"}))["hits"]
+    ar_ids = {h["id"] for h in hits_r} | {h["id"] for h in hits_a}
+    check("kb_search 命中 ds.dms.activity-records（references/测试活动记录表）",
+          "ds.dms.activity-records" in ar_ids, str(sorted(ar_ids)))
+
+    tr_p = jtext(await session.call_tool("kb_trace", {"id": "ds.dms.progress"}))
+    ekeys = [(p["from"], p["rel"], p["to"]) for p in tr_p.get("paths", [])]
+    check("kb_trace progress 正式路径含 tasks→references→progress 边且 (from,rel,to) 不重复",
+          ("ds.dms.tasks", "references", "ds.dms.progress") in ekeys
+          and len(ekeys) == len(set(ekeys)), str(ekeys))
+
+    g_tp = jtext(await session.call_tool("kb_get", {"id": "art.dms.test-plan"}))
+    check("kb_get art.dms.test-plan 返回测试计划书", g_tp.get("name") == "测试计划书",
+          str(g_tp)[:120])
 
     ht = jtext(await session.call_tool("kb_howto", {"topic": "快照"}))
     # KB 尚未登记 flow/activity 条目 → 应返回明确的 error 而非异常崩溃；
@@ -124,7 +141,7 @@ async def run_all(session: ClientSession):
 
     # 不可变字段触碰（source_quote 在 rules.yaml immutable_fields 中）
     imp = jtext(await session.call_tool("kb_propose", {"diff": {
-        "update": [{"id": "ds.tms.cases", "source_quote": "被篡改的原文"}]}}))
+        "update": [{"id": "ds.dms.testcases", "source_quote": "被篡改的原文"}]}}))
     check("kb_propose 触碰不可变字段被拒", imp.get("valid") is False, str(imp)[:150])
 
     # 合法提案结构（不 commit，不落盘）
@@ -151,13 +168,13 @@ async def run_all(session: ClientSession):
     check("data_fetch 未知 dataset 返回 error", "error" in df_err)
 
     df_g5 = jtext(await session.call_tool("data_fetch", {
-        "dataset_id": "ds.tms.cases", "params": {"fetch_action": "no.such.action"}}))
+        "dataset_id": "ds.dms.testcases", "params": {"fetch_action": "no.such.action"}}))
     check("data_fetch fetch_action 未声明被 G5 拒绝",
           df_g5.get("denied") or not df_g5.get("ok"), str(df_g5)[:150])
 
     audit_log = ROOT / "kb" / "runs" / "tool-calls.jsonl"
     n_before = len(audit_log.read_text(encoding="utf-8").strip().splitlines()) if audit_log.exists() else 0
-    df = jtext(await session.call_tool("data_fetch", {"dataset_id": "ds.tms.test-activities",
+    df = jtext(await session.call_tool("data_fetch", {"dataset_id": "ds.dms.test-activities",
                                                       "params": {"page_size": 500}}))
     res = df.get("result", {})
     check("data_fetch 真实取数成功", df.get("ok") is True, json.dumps(df, ensure_ascii=False)[:200])
@@ -172,9 +189,9 @@ async def run_all(session: ClientSession):
     # ── S5 task 引擎：G4/G5 门禁正反路径 ─────────────
     print("\n== S5 task 引擎 ==")
     tl = jtext(await session.call_tool("task_list", {}))
-    check("task_list 返回任务模板", any(t["id"] == "task.tms-dataset-snapshot" for t in tl.get("tasks", [])))
+    check("task_list 返回任务模板", any(t["id"] == "task.dms-dataset-snapshot" for t in tl.get("tasks", [])))
 
-    tid = "task.tms-dataset-snapshot"
+    tid = "task.dms-dataset-snapshot"
     r0 = jtext(await session.call_tool("task_run", {"id": tid}))
     check("G4：无 token 的 run 被拒", r0.get("denied") and "G4" in str(r0.get("reason")))
 
@@ -190,7 +207,7 @@ async def run_all(session: ClientSession):
     rr = jtext(await session.call_tool("task_run", {"id": tid, "params": {},
                                                     "preview_token": pv["preview_token"]}))
     steps_ok = [s for s in rr.get("steps", []) if s.get("ok")]
-    check("task_run 全步骤成功（九表快照）", rr.get("ok") and len(steps_ok) == len(rr.get("steps", [])),
+    check("task_run 全步骤成功（十表快照）", rr.get("ok") and len(steps_ok) == len(rr.get("steps", [])),
           json.dumps(rr, ensure_ascii=False)[:300])
     logs_after = len(list(tasks_dir.glob(f"{tid}-*.jsonl")))
     check("任务执行日志 append-only 落盘", logs_after == logs_before + 1,

@@ -1,0 +1,13 @@
+aliases:
+- 需求文档
+captured_at: '2026-12-09T22:50:00+08:00'
+doc: 需求文档（artifact）：由研发提供，存储在 SVN 文件服务器（src.internal.svn-archive）；是测试计划书的输入之一。与需求表（ds.dms.requirements）条目级关联待补。
+id: art.dms.requirement-docs
+ingested_at: '2026-12-09'
+locator:
+  kind: unknown
+name: 需求文档（研发提供）
+schema_version: 1
+source_quote: 需求文档来自研发的提供，存储在SVN文件服务器。
+status: active
+type: artifact

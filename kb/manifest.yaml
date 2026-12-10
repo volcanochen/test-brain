@@ -26,7 +26,7 @@ relation_edge_types:
   documented_by: 指向 SOP/说明文档本体
   feeds:         数据流向下游报表/指标（含 inferred 候选）
 
-id_naming: <type>.<域>.<名称>    # 如 src.platform.tms、ds.web.defect-list、flow.regression
+id_naming: <type>.<域>.<名称>    # 如 src.platform.dms、ds.web.defect-list、flow.regression
 allowed_id_prefixes:
   source: src
   dataset: ds

@@ -1,0 +1,18 @@
+aliases:
+- TQZD缺陷表
+- 研发缺陷管理表
+captured_at: '2026-12-09T22:31:00+08:00'
+doc: TQZD 组织的研发缺陷管理表。DMS 缺陷表与其相互同步（管理员口述）；表 id/凭据/入口待补。
+fetch_via: unknown
+freshness: realtime
+id: ds.tqzd.defects
+ingested_at: '2026-12-09'
+located_in: src.platform.tqzd
+locator:
+  kind: unknown
+name: TQZD 缺陷表
+schema_summary: []
+schema_version: 1
+source_quote: 他里面有缺陷表，作为研发的缺陷管理表，我的缺陷表和它要相互同步。
+status: active
+type: dataset

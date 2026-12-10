@@ -1,10 +1,10 @@
-id: ds.tms.products
+id: ds.dms.products
 type: dataset
 name: 产品表
 aliases:
 - 产品库
 - 被测产品
-located_in: src.platform.tms
+located_in: src.platform.dms
 locator:
   kind: api
   base_token: NkYnbKGkEaVy8FsGhuncLlzUnVd
@@ -23,11 +23,14 @@ schema_summary:
   type: select
   desc: 适配系统（lookup 为适配系统字段）
 freshness: realtime
-captured_at: '2026-12-08T22:50:52+08:00'
+captured_at: '2026-12-09T10:03:23+08:00'
 status: active
 record_count: 120
-fetch_via: adp.feishu-base.feishu_base_list_records   # 开发登记 2026-12-08：飞书 Base 只读取数，凭据 env://FEISHU_BASE_TOKEN
+fetch_via: adp.feishu-base.feishu_base_list_records
 doc: 产品主表。测试活动跟踪表的产品名称/三级分类/适配系统均 lookup 自本表。配套「产品配置管理（建设中）」「电鸿模块分类」。
 source_quote: 原文未留档（本次为 API 观察登记）
 ingested_at: 2026-12-08
 schema_version: 1
+fields:
+  doc: 产品主表。测试活动跟踪表的产品名称/三级分类/适配系统均 lookup 自本表。产品条目关联版本表（ds.dms.releases）的一个或多个版本项，双向关联（管理员口述
+    2026-12-09）；关联字段未在当前 schema 快照中观察到，待补。配套「产品配置管理（建设中）」「电鸿模块分类」。

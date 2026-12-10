@@ -52,13 +52,24 @@ def task_list(kb_dir: Path = KB_DIR) -> list:
 
 # ---------- 门禁工具 ----------
 
-def _deny_replayed_token(task_id: str, preview_token: str, kb_dir: Path) -> None:
-    """G4 一次性消费：token 出现在消费记录中即拒绝重放；首次出现立即记档。
-    记录 append-only 写 kb/runs/preview-tokens.jsonl（P6 审计同源）。"""
-    import os
-    runs = kb_dir / "runs"
-    runs.mkdir(parents=True, exist_ok=True)
-    log = runs / "preview-tokens.jsonl"
+def _token_ledger_path(kb_dir: Path) -> Path:
+    return kb_dir / "runs" / "preview-tokens.jsonl"
+
+
+def _record_token(task_id: str, token: str, kind: str, kb_dir: Path) -> None:
+    """签发（issue）/消费（consume）记录，append-only。"""
+    rec = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+           "task": task_id, "token": token, "kind": kind}
+    with _token_ledger_path(kb_dir).open("a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+
+def _enforce_token_lifecycle(task_id: str, preview_token: str, kb_dir: Path) -> None:
+    """G4 一次性消费：ledger 中该 token 的最后一条记录须为 issue；
+    已 consume（或历史旧格式记录，视为已消费）则拒绝重放；从未 issue 则拒绝伪造。
+    """
+    log = _token_ledger_path(kb_dir)
+    last = None
     if log.exists():
         for line in log.read_text(encoding="utf-8").splitlines():
             try:
@@ -66,11 +77,12 @@ def _deny_replayed_token(task_id: str, preview_token: str, kb_dir: Path) -> None
             except json.JSONDecodeError:
                 continue
             if rec.get("task") == task_id and rec.get("token") == preview_token:
-                raise TaskDenied("G4：preview_token 已消费，禁止重放；请重新 task.preview")
-    rec = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-           "task": task_id, "token": preview_token}
-    with log.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                last = rec.get("kind", "consume")  # 旧格式记录视为已消费
+    if last == "consume":
+        raise TaskDenied("G4：preview_token 已消费，禁止重放；请重新 task.preview")
+    if last is None:
+        raise TaskDenied("G4：preview_token 非本次 task.preview 签发，请重新 task.preview")
+    _record_token(task_id, preview_token, "consume", kb_dir)
 
 
 def _sign(task_id: str, params: dict) -> str:
@@ -114,6 +126,7 @@ def task_preview(task_id: str, params: dict | None = None,
                 risks.append(f"G5: 步骤{i} {action} 为 write，执行需在 confirm_steps 中逐条确认")
 
     token = _sign(task_id, params)
+    _record_token(task_id, token, "issue", kb_dir)
     _audit(agent, task_id, "task.preview", params, {"ok": True}, kb_dir)
     return {"task": task_id, "plan": plan, "risks": risks,
             "preview_token": token, "ttl_seconds": PREVIEW_TTL,
@@ -139,7 +152,7 @@ def task_run(task_id: str, params: dict | None = None, preview_token: str = "",
     if preview_token != _sign(task_id, params):
         raise TaskDenied("G4：preview_token 与 task/params 不匹配，请用相同参数重新 task.preview")
     # G4：token 一次性消费——已消费的 token 不可重放（消费记录 append-only 留痕）
-    _deny_replayed_token(task_id, preview_token, kb_dir)
+    _enforce_token_lifecycle(task_id, preview_token, kb_dir)
 
     run_log = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "agent": agent,
                "task": task_id, "params": params, "steps": []}
@@ -180,7 +193,7 @@ def task_run(task_id: str, params: dict | None = None, preview_token: str = "",
         run_log["steps"].append(sres)
 
     run_log["ok"] = ok
-    _audit_run(run_log)
+    _audit_run(run_log, kb_dir)
     _audit(agent, task_id, "task.run", params, {"ok": ok}, kb_dir)
     return {"task": task_id, "ok": ok, "steps": results,
             "run_log": f"kb/runs/tasks/{task_id}-{run_log['ts'].replace(':', '')}.jsonl"}
@@ -214,7 +227,8 @@ def _audit(agent: str, task_id: str, tool: str, params: dict,
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
-def _audit_run(run_log: dict) -> None:
-    TASKS_RUN_DIR.mkdir(parents=True, exist_ok=True)
-    f = TASKS_RUN_DIR / f"{run_log['task']}-{run_log['ts'].replace(':', '')}.jsonl"
+def _audit_run(run_log: dict, kb_dir: Path = KB_DIR) -> None:
+    tasks_dir = kb_dir / "runs" / "tasks"
+    tasks_dir.mkdir(parents=True, exist_ok=True)
+    f = tasks_dir / f"{run_log['task']}-{run_log['ts'].replace(':', '')}.jsonl"
     f.write_text(json.dumps(run_log, ensure_ascii=False) + "\n", encoding="utf-8")

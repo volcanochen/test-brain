@@ -53,7 +53,7 @@ async def main():
             print(f"[3] kb_search 命中 {len(hits)} 条：{[h['id'] for h in hits[:3]]}")
             assert hits, "search 无命中"
 
-            r = await session.call_tool("kb_trace", {"id": "ds.tms.cases", "direction": "both"})
+            r = await session.call_tool("kb_trace", {"id": "ds.dms.testcases", "direction": "both"})
             tr = json.loads(r.content[0].text)
             print(f"[4] kb_trace：paths={len(tr.get('paths', []))}")
 
@@ -80,10 +80,10 @@ async def main():
             print(f"[8] adapter_list：{[a['id'] for a in adps]}")
             assert len(adps) == 3, "adapter 声明不全"
 
-            r = await session.call_tool("data_fetch", {"dataset_id": "ds.tms.cases", "params": {"page_size": 2}})
+            r = await session.call_tool("data_fetch", {"dataset_id": "ds.dms.testcases", "params": {"page_size": 2}})
             df = json.loads(r.content[0].text)
             n = len(df.get("result", {}).get("records", []))
-            print(f"[9] data_fetch ds.tms.cases：ok={df.get('ok')} records={n} "
+            print(f"[9] data_fetch ds.dms.testcases：ok={df.get('ok')} records={n} "
                   f"detail={json.dumps(df, ensure_ascii=False)[:150] if not df.get('ok') else ''}")
             assert df.get("ok") and n > 0, "真实取数应成功（权限已开通）"
 
@@ -92,17 +92,17 @@ async def main():
             tasks = json.loads(r.content[0].text)["tasks"]
             print(f"[10] task_list：{[t['id'] for t in tasks]}")
 
-            r = await session.call_tool("task_run", {"id": "task.tms-dataset-snapshot", "params": {}})
+            r = await session.call_tool("task_run", {"id": "task.dms-dataset-snapshot", "params": {}})
             tr = json.loads(r.content[0].text)
             print(f"[11] task_run 无 token：denied={tr.get('denied')} reason={str(tr.get('reason'))[:50]}")
             assert tr.get("denied") and "G4" in str(tr.get("reason")), "G4 应拒绝缺 token 的 run"
 
-            r = await session.call_tool("task_preview", {"id": "task.tms-dataset-snapshot", "params": {}})
+            r = await session.call_tool("task_preview", {"id": "task.dms-dataset-snapshot", "params": {}})
             pv = json.loads(r.content[0].text)
             print(f"[12] task_preview：steps={len(pv.get('plan', []))} risks={len(pv.get('risks', []))}")
             token = pv["preview_token"]
 
-            r = await session.call_tool("task_run", {"id": "task.tms-dataset-snapshot",
+            r = await session.call_tool("task_run", {"id": "task.dms-dataset-snapshot",
                                                      "params": {}, "preview_token": token})
             rr = json.loads(r.content[0].text)
             n_ok = sum(1 for s in rr.get("steps", []) if s.get("ok"))

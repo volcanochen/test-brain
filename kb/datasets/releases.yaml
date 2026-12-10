@@ -1,10 +1,11 @@
-id: ds.tms.versions
+id: ds.dms.releases
 type: dataset
 name: 版本表
 aliases:
 - 发布版本
 - 版本管理
-located_in: src.platform.tms
+- ds.dms.versions（旧id）
+located_in: src.platform.dms
 locator:
   kind: api
   base_token: NkYnbKGkEaVy8FsGhuncLlzUnVd
@@ -20,7 +21,7 @@ schema_summary:
   type: text
   desc: 所属产品（lookup 为测试产品ID）
 freshness: realtime
-captured_at: '2026-12-08T22:50:52+08:00'
+captured_at: '2026-12-09T10:03:29+08:00'
 status: active
 record_count: 479
 fetch_via: adp.feishu-base.feishu_base_list_records

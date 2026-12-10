@@ -1,0 +1,13 @@
+aliases:
+- 提测单
+captured_at: '2026-12-09T22:54:00+08:00'
+doc: 提测单（artifact）：由测试活动跟踪表（ds.dms.test-activities）导出生成，每提单一仓。归档到 SVN 归档仓库。导出格式/存放路径待补。
+id: art.dms.submission-form
+ingested_at: '2026-12-09'
+locator:
+  kind: unknown
+name: 提测单（导出）
+schema_version: 1
+source_quote: 提测活动跟踪表可以导出提测单。……提测单、测试计划书、测试报告、测试活动记录表都全部要归档到SVN归档仓库。
+status: active
+type: artifact

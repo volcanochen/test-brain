@@ -269,12 +269,13 @@
       <div class="mx"><span class="tag">Manifest</span><h4>入口说明书</h4><p>manifest.yaml 让 Agent 零上下文上手</p></div>
       <div class="mx"><span class="tag">Fail-Safe</span><h4>失败显式化</h4><p>stale / unknown / needs_confirm 三种显式状态</p></div>
       <div class="mx"><span class="tag">Provenance</span><h4>原文留档</h4><p>source_quote 永不可改，抽错了能对账</p></div>
+      <div class="mx"><span class="tag">Healthcheck</span><h4>自主保鲜</h4><p>定期比对真实系统 schema 与本地快照：新增字段自动吸收，破坏性变更标 stale 报告</p></div>
     </div>
     <div class="matrix-foot">
-      <p class="dim" style="max-width:56ch;line-height:1.6">推断与事实分层：Agent 只能提出候选，推断出的关系必须人工确认才能转正 —— 防止错误知识被反复引用后固化成"事实"。</p>
+      <p class="dim" style="max-width:56ch;line-height:1.6">"自主维护"的三层含义：① Agent 是写入的一等公民——用户说需求，Agent 完成录入、更新、校验的全部执行；② 自主不等于放任——每一步都被门禁拦截和留痕，错了可审计、可回查；③ 自主保鲜——健康检查让知识库自己发现"数据变了"。推断与事实分层，推断出的关系必须人工确认才能转正，防止错误知识被反复引用后固化成"事实"。</p>
       <div class="big">0<span class="unit">静默错误</span></div>
     </div>
-    <div class="notes">这一页是给评审的定心丸。Agent 维护知识库最大的风险是"自我强化错误"，我们用三道闸挡住：自检不通过不算完成、写入走提案、推断必须人工确认。右下角的"0 静默错误"是设计目标：宁可报错，不可悄悄用错。</div>
+    <div class="notes">这一页是给评审的定心丸。先讲清"自主维护"的含义：人负责说需求和做确认，Agent 负责录入、更新、校验、保鲜的全部执行。Agent 维护知识库最大的风险是"自我强化错误"，我们用三道闸挡住：自检不通过不算完成、写入走提案、推断必须人工确认。右下角的"0 静默错误"是设计目标：宁可报错，不可悄悄用错。</div>
   </section>
 
   <!-- 14. 章节 04 -->

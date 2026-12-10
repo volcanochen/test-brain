@@ -1,0 +1,16 @@
+aliases:
+- TQZD
+- TQZD组织
+auth_ref: env:FEISHU_APP_ID（与主 Base 同一租户凭据）
+captured_at: '2026-12-09T22:31:00+08:00'
+doc: 其他飞书组织——TQZD 组织，外部飞书租户。其缺陷表作为研发的缺陷管理表，DMS 缺陷表与它相互同步。owner/入口 URL 待补。
+env: 外网
+id: src.platform.tqzd
+ingested_at: '2026-12-09'
+kind: web
+locator: {}
+name: TQZD 组织（外部飞书）
+schema_version: 1
+source_quote: 其他飞书组织-TQZD组织，他里面有缺陷表，作为研发的缺陷管理表，我的缺陷表和它要相互同步。
+status: active
+type: source

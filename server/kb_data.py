@@ -150,9 +150,10 @@ def _resolve_action_readonly(adapter_id: str, action: str, kb_dir: Path) -> None
 
 
 def _audit(agent: str, dataset_id: str, fetch_via: str, params: dict,
-           result: dict, started: float, kb_dir: Path) -> None:
+           result: dict, started: float, kb_dir: Path = KB_DIR) -> None:
     """P6 审计：append-only，只记参数与结果摘要，不落数据本体。"""
-    RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    runs = kb_dir / "runs"
+    runs.mkdir(parents=True, exist_ok=True)
     rec = {
         "ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "agent": agent,
@@ -166,5 +167,5 @@ def _audit(agent: str, dataset_id: str, fetch_via: str, params: dict,
                               f"records={len(result.get('records', []))}" or "")[:200],
         "gate": "G5/G6",
     }
-    with (RUNS_DIR / "tool-calls.jsonl").open("a", encoding="utf-8") as f:
+    with (runs / "tool-calls.jsonl").open("a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")

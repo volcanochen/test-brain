@@ -1,10 +1,11 @@
-id: ds.tms.functions
+id: ds.dms.features
 type: dataset
 name: 功能表
 aliases:
 - 功能管理
 - 功能清单
-located_in: src.platform.tms
+- ds.dms.functions（旧id）
+located_in: src.platform.dms
 locator:
   kind: api
   base_token: NkYnbKGkEaVy8FsGhuncLlzUnVd
@@ -90,10 +91,10 @@ schema_summary:
   field_id: fldqL9Utw2
   type: text
 freshness: realtime
-captured_at: '2026-12-08T22:50:52+08:00'
+captured_at: '2026-12-09T10:03:22+08:00'
 status: active
 record_count: 156
-fetch_via: adp.feishu-base.feishu_base_list_records   # 开发登记 2026-12-08：飞书 Base 只读取数，凭据 env://FEISHU_BASE_TOKEN
+fetch_via: adp.feishu-base.feishu_base_list_records
 doc: 功能主表。配套「功能管理状态 v0.1」配置表。可承载用例 ↔ 功能的 validates 关系（待与用例表字段核对后建边）。
 source_quote: 原文未留档（本次为 API 观察登记）
 ingested_at: 2026-12-08

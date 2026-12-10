@@ -1,0 +1,16 @@
+aliases:
+- 测试组仓库
+captured_at: '2026-12-09T22:31:00+08:00'
+doc: GitLab 中测试组的仓库，作为测试用例和流水线源代码存放的实体。仓库 URL/具体仓库名待补。
+env: unknown
+id: ds.gitlab.qa-repos
+ingested_at: '2026-12-09'
+located_in: src.internal.gitlab
+locator:
+  kind: unknown
+name: 测试组仓库（用例/流水线源代码）
+schema_summary: []
+schema_version: 1
+source_quote: gitlab里面的测试组的仓库，作为测试用例和流水线源代码存放的实体。
+status: active
+type: dataset

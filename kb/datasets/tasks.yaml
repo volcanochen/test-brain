@@ -1,10 +1,10 @@
-id: ds.tms.tasks
+id: ds.dms.tasks
 type: dataset
 name: 任务表
 aliases:
 - 任务管理
 - 工作任务
-located_in: src.platform.tms
+located_in: src.platform.dms
 locator:
   kind: api
   base_token: NkYnbKGkEaVy8FsGhuncLlzUnVd
@@ -175,11 +175,14 @@ schema_summary:
   - 指导
   - 适配开发
 freshness: realtime
-captured_at: '2026-12-08T22:50:52+08:00'
+captured_at: '2026-12-09T10:03:27+08:00'
 status: active
 record_count: 790
-fetch_via: adp.feishu-base.feishu_base_list_records   # 开发登记 2026-12-08：飞书 Base 只读取数，凭据 env://FEISHU_BASE_TOKEN
+fetch_via: adp.feishu-base.feishu_base_list_records
 doc: 任务主表，与测试活动跟踪表通过「关联任务」link 字段双向关联。配套「外包工作状态 v0.1」「工单表（work order）」。
 source_quote: 原文未留档（本次为 API 观察登记）
 ingested_at: 2026-12-08
 schema_version: 1
+fields:
+  doc: 任务主表，与测试活动跟踪表通过「关联任务」link 字段双向关联。配套「外包工作状态 v0.1」「工单表（work order）」。任务条目通过「进度v2」link
+    字段（fldPmxy3ht→tblA7VRmq10qb6Ow）关联进度表的一个或多个进度项，双向关联（管理员口述 2026-12-09，schema 观察佐证）。

@@ -1,0 +1,15 @@
+aliases:
+- 测试报告
+- 报告
+captured_at: '2026-12-09T22:41:00+08:00'
+doc: 测试报告（artifact）：每次提测产出的报告。形态两种：单独 docx 文件，或飞书组织共享文件夹区域的在线文档。发布时导出 PDF 交给提测人。测试文档等产物归档到
+  SVN 文件系统（src.internal.svn-archive）。模版存在（流程原文「有模版」），模版本体待补。
+id: art.dms.test-report
+ingested_at: '2026-12-09'
+locator:
+  kind: unknown
+name: 测试报告（docx/飞书在线文档→PDF）
+schema_version: 1
+source_quote: 测试活动跟踪也会关联到报告，报告可能是单独一个docx文件，也可以是飞书组织共享文件夹区域的一个在线文档。发布的时候测试报告会导出成pdf，然后发布成PDF，交给提测人。最后，测试文档等产物归档到SVN文件系统。
+status: active
+type: artifact

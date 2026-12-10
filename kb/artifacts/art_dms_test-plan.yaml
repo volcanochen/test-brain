@@ -1,0 +1,15 @@
+aliases:
+- 测试计划报告（旧称）
+- 测试计划书
+captured_at: '2026-12-09T22:54:00+08:00'
+doc: 测试计划书（artifact，2026-12-09 由「测试计划报告」更名）：以测试用例表（ds.dms.testcases）为用例输入，以需求文档（art.dms.requirement-docs）为输入；新产出的用例回存测试用例表。归档到
+  SVN 归档仓库。
+id: art.dms.test-plan
+ingested_at: '2026-12-09'
+locator:
+  kind: unknown
+name: 测试计划书
+schema_version: 1
+source_quote: 测试计划报告改成测试计划书，它还要把需求文档作为输入。最后，提测单、测试计划书、测试报告、测试活动记录表都全部要归档到SVN归档仓库。
+status: active
+type: artifact

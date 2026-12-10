@@ -16,6 +16,18 @@ actions:
     params_schema: "base_token:str, table_id:str, auth_ref:str?"
     mode: readonly
     risk: low
+  - name: feishu_base_list_tables
+    params_schema: "base_token:str, page_size:int?, auth_ref:str?"
+    mode: readonly
+    risk: low
+  - name: feishu_base_rename_table
+    params_schema: "base_token:str, table_id:str, old_name:str, new_name:str"
+    mode: write
+    risk: medium
+  - name: feishu_base_update_record
+    params_schema: "base_token:str, table_id:str, record_id:str, fields:dict"
+    mode: write
+    risk: medium
 auth_ref: env://FEISHU_APP_ID,env://FEISHU_APP_SECRET   # 凭据走环境变量，自动换取/刷新 tenant_access_token
 source_quote: 原文未留档（开发登记：飞书 Base 开放 API 只读取数，凭据走环境变量注入）
 ingested_at: 2026-12-08

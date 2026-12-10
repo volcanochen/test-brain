@@ -1,11 +1,39 @@
-{"from": "ds.tms.test-activities", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
-{"from": "ds.tms.defects", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
-{"from": "ds.tms.cases", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
-{"from": "ds.tms.requirements", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
-{"from": "ds.tms.tasks", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
-{"from": "ds.tms.products", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
-{"from": "ds.tms.versions", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
-{"from": "ds.tms.functions", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
-{"from": "ds.tms.progress", "rel": "located_in", "to": "src.platform.tms", "origin": "stated"}
-{"from": "ds.tms.test-activities", "rel": "consumes", "to": "ds.tms.versions", "origin": "inferred", "reason": "测试活动跟踪表「测试对象」为 link 字段指向版本表，提单消费版本信息", "needs_confirm": true}
-{"from": "ds.tms.defects", "rel": "derived_from", "to": "ds.tms.test-activities", "origin": "inferred", "reason": "缺陷在测试活动中发现并经「缺陷发现」link 关联，缺陷记录依赖提单存在", "needs_confirm": true}
+{"from": "ds.dms.test-activities", "rel": "located_in", "to": "src.platform.dms", "origin": "stated"}
+{"from": "ds.dms.defects", "rel": "located_in", "to": "src.platform.dms", "origin": "stated"}
+{"from": "ds.dms.testcases", "rel": "located_in", "to": "src.platform.dms", "origin": "stated"}
+{"from": "ds.dms.requirements", "rel": "located_in", "to": "src.platform.dms", "origin": "stated"}
+{"from": "ds.dms.tasks", "rel": "located_in", "to": "src.platform.dms", "origin": "stated"}
+{"from": "ds.dms.products", "rel": "located_in", "to": "src.platform.dms", "origin": "stated"}
+{"from": "ds.dms.releases", "rel": "located_in", "to": "src.platform.dms", "origin": "stated"}
+{"from": "ds.dms.features", "rel": "located_in", "to": "src.platform.dms", "origin": "stated"}
+{"from": "ds.dms.progress", "rel": "located_in", "to": "src.platform.dms", "origin": "stated"}
+{"from": "ds.dms.test-activities", "rel": "consumes", "to": "ds.dms.releases", "origin": "inferred", "reason": "测试活动跟踪表「测试对象」为 link 字段指向版本表，提单消费版本信息", "needs_confirm": true}
+{"from": "ds.dms.defects", "rel": "derived_from", "to": "ds.dms.test-activities", "origin": "inferred", "reason": "缺陷在测试活动中发现并经「缺陷发现」link 关联，缺陷记录依赖提单存在", "needs_confirm": true}
+{"from": "flow.dms.test-submission", "origin": "stated", "rel": "consumes", "source_quote": "有权限人员直接在测试活动跟踪表新建一行", "to": "ds.dms.test-activities"}
+{"from": "flow.dms.test-submission", "origin": "stated", "rel": "consumes", "source_quote": "根据对象版本名称和版本号，在“产品表“和”版本表“里找到或创建对应的条目，然后关联上提单", "to": "ds.dms.products"}
+{"from": "flow.dms.test-submission", "origin": "stated", "rel": "consumes", "source_quote": "根据对象版本名称和版本号，在“产品表“和”版本表“里找到或创建对应的条目，然后关联上提单", "to": "ds.dms.releases"}
+{"from": "flow.dms.test-submission", "origin": "stated", "rel": "consumes", "source_quote": "在任务表创建一个测试任务关联到提单", "to": "ds.dms.tasks"}
+{"from": "flow.dms.test-submission", "origin": "stated", "rel": "consumes", "source_quote": "每完成一个事情在进度表里记录一条进度，进度关联任务", "to": "ds.dms.progress"}
+{"from": "flow.dms.test-submission", "origin": "stated", "rel": "consumes", "source_quote": "测试负责人根据需求编写新的测试用例，记录到测试用例表", "to": "ds.dms.testcases"}
+{"from": "flow.dms.test-submission", "origin": "stated", "rel": "consumes", "source_quote": "需要在缺陷表里面创建一个缺陷记录，关联会提测单", "to": "ds.dms.defects"}
+{"bidirectional": true, "from": "ds.dms.tasks", "ingested_at": "2026-12-09", "origin": "stated", "rel": "references", "source_quote": "任务表关联上进度表的一个或者多个进度项。", "to": "ds.dms.progress"}
+{"bidirectional": true, "from": "ds.dms.products", "ingested_at": "2026-12-09", "origin": "stated", "rel": "references", "source_quote": "产品表会关联上一个或者多个版本表的版本项。", "to": "ds.dms.releases"}
+{"from": "flow.dms.test-submission", "ingested_at": "2026-12-09", "origin": "stated", "rel": "produces", "source_quote": "活动记录文件里会记录测试过程日志和结果。活动记录文件的url要写到“测试活动记录（URL）”里。", "to": "ds.dms.activity-records"}
+{"bidirectional": true, "from": "ds.dms.testcases", "ingested_at": "2026-12-09", "origin": "stated", "rel": "references", "source_quote": "所有用例组成该提测的测试用例集合，该集合要放到一个活动记录文件里", "to": "ds.dms.activity-records"}
+{"from": "ds.dms.test-activities", "ingested_at": "2026-12-09", "origin": "stated", "rel": "references", "source_quote": "活动记录文件的url要写到“测试活动记录（URL）”里。", "to": "ds.dms.activity-records"}
+{"bidirectional": true, "from": "ds.dms.defects", "ingested_at": "2026-12-09", "origin": "stated", "rel": "references", "source_quote": "我的缺陷表和它要相互同步。", "to": "ds.tqzd.defects"}
+{"from": "ds.dms.testcases", "ingested_at": "2026-12-09", "origin": "stated", "rel": "references", "source_quote": "gitlab里面的测试组的仓库，作为测试用例和流水线源代码存放的实体。", "to": "ds.gitlab.qa-repos"}
+{"from": "flow.dms.test-submission", "ingested_at": "2026-12-09", "origin": "stated", "rel": "produces", "source_quote": "跑完全部测试后，编写测试报告（有模版），链接填入“测试报告url”。", "to": "art.dms.test-report"}
+{"from": "ds.dms.test-activities", "ingested_at": "2026-12-09", "origin": "stated", "rel": "references", "source_quote": "测试活动跟踪也会关联到报告，报告可能是单独一个docx文件，也可以是飞书组织共享文件夹区域的一个在线文档。", "to": "art.dms.test-report"}
+{"from": "art.dms.test-report", "ingested_at": "2026-12-09", "origin": "stated", "rel": "references", "source_quote": "最后，测试文档等产物归档到SVN文件系统。", "to": "src.internal.svn-archive"}
+{"bidirectional": true, "from": "ds.dms.test-activities", "ingested_at": "2026-12-09", "origin": "stated", "rel": "references", "source_quote": "测试活动跟踪表里会包含待验证的功能和缺陷。", "to": "ds.dms.features"}
+{"bidirectional": true, "from": "ds.dms.test-activities", "ingested_at": "2026-12-09", "origin": "stated", "rel": "references", "source_quote": "测试活动跟踪表里会包含待验证的功能和缺陷。", "to": "ds.dms.defects"}
+{"from": "ds.dms.tasks", "ingested_at": "2026-12-09", "origin": "stated", "rel": "references", "source_quote": "任务表是关联到测试活动跟踪的。", "to": "ds.dms.test-activities"}
+{"from": "ds.dms.test-activities", "ingested_at": "2026-12-09", "origin": "stated", "rel": "produces", "source_quote": "提测活动跟踪表可以导出提测单。", "to": "art.dms.submission-form"}
+{"bidirectional": true, "from": "art.dms.test-plan", "ingested_at": "2026-12-09", "origin": "stated", "rel": "references", "source_quote": "测试用例表作为测试计划报告的用例输入，新的用例也放到测试用例表。", "to": "ds.dms.testcases"}
+{"from": "art.dms.test-plan", "ingested_at": "2026-12-09", "origin": "stated", "rel": "references", "source_quote": "测试计划报告改成测试计划书，它还要把需求文档作为输入。", "to": "art.dms.requirement-docs"}
+{"from": "art.dms.submission-form", "ingested_at": "2026-12-09", "origin": "stated", "rel": "references", "source_quote": "提测单、测试计划书、测试报告、测试活动记录表都全部要归档到SVN归档仓库。", "to": "src.internal.svn-archive"}
+{"from": "art.dms.test-plan", "ingested_at": "2026-12-09", "origin": "stated", "rel": "references", "source_quote": "提测单、测试计划书、测试报告、测试活动记录表都全部要归档到SVN归档仓库。", "to": "src.internal.svn-archive"}
+{"from": "ds.dms.activity-records", "ingested_at": "2026-12-09", "origin": "stated", "rel": "references", "source_quote": "提测单、测试计划书、测试报告、测试活动记录表都全部要归档到SVN归档仓库。", "to": "src.internal.svn-archive"}
+{"from": "flow.dms.weekly-report", "ingested_at": "2026-12-10", "origin": "stated", "rel": "consumes", "source_quote": "在进度表里筛选时间为本周的进度，按照任务名进行分组。", "to": "ds.dms.progress"}
+{"from": "flow.dms.weekly-report", "ingested_at": "2026-12-10", "origin": "stated", "rel": "consumes", "source_quote": "把关联到提测单（测试活动跟踪表）的任务单独套用汇报格式", "to": "ds.dms.test-activities"}

@@ -1,11 +1,11 @@
-id: ds.tms.defects
+id: ds.dms.defects
 type: dataset
 name: 缺陷表
 aliases:
 - 缺陷列表
 - 缺陷管理
 - Bug 列表
-located_in: src.platform.tms
+located_in: src.platform.dms
 locator:
   kind: api
   base_token: NkYnbKGkEaVy8FsGhuncLlzUnVd
@@ -182,10 +182,10 @@ schema_summary:
   field_id: fldfJdSOlM
   type: datetime
 freshness: realtime
-captured_at: '2026-12-08T22:50:52+08:00'
+captured_at: '2026-12-09T10:03:21+08:00'
 status: active
 record_count: 390
-fetch_via: adp.feishu-base.feishu_base_list_records   # 开发登记 2026-12-08：飞书 Base 只读取数，凭据 env://FEISHU_BASE_TOKEN
+fetch_via: adp.feishu-base.feishu_base_list_records
 doc: '缺陷登记主表。与测试活动跟踪表通过「缺陷发现」link 字段双向关联
 
   （一个提单发现的缺陷都挂在这里）。另有配套「缺陷管理状态 v0.2」配置表(9 行)。

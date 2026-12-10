@@ -1,0 +1,37 @@
+id: task.dms-dataset-snapshot
+type: task
+name: DMS 十表数据快照（只读）
+aliases: [tms快照, 九表快照, 十表快照]
+inputs:
+  - ds.dms.test-activities
+  - ds.dms.defects
+  - ds.dms.testcases
+  - ds.dms.requirements
+  - ds.dms.tasks
+  - ds.dms.products
+  - ds.dms.releases
+  - ds.dms.features
+  - ds.dms.progress
+  - ds.dms.activity-records
+steps:
+  - {dataset: ds.dms.test-activities, page_size: 5}
+  - {dataset: ds.dms.defects, page_size: 5}
+  - {dataset: ds.dms.testcases, page_size: 5}
+  - {dataset: ds.dms.requirements, page_size: 5}
+  - {dataset: ds.dms.tasks, page_size: 5}
+  - {dataset: ds.dms.products, page_size: 5}
+  - {dataset: ds.dms.releases, page_size: 5}
+  - {dataset: ds.dms.features, page_size: 5}
+  - {dataset: ds.dms.progress, page_size: 5}
+  - {dataset: ds.dms.activity-records, page_size: 5, note: 集合类表（一族同构表，每活动一张），此处取样本表 tblfPfRE8X7UX2Nw}
+audit: true
+source_quote: 原文未留档（开发登记：高频取数工作沉淀为只读任务模板，先 readonly 后 write）
+ingested_at: 2026-12-08
+schema_version: 1
+doc: |
+  对 DMS（飞书 Base）10 张登记表各取最新 N 条记录做快照概览（只读，经 data.fetch 现取，
+  不落盘数据本体，P1）。用途：介绍现状、取数分析前的快速盘点。每步独立受 G6 stale 检查。
+  2026-12-10 扩容：ds.dms.activity-records（测试活动记录表）为集合类表（Base 内一族同构表，
+  每活动一张），本任务步骤备注取样表 tblfPfRE8X7UX2Nw。
+  ds.tqzd.defects 与 ds.gitlab.qa-repos 因 locator/凭据 unknown 暂不能取数，
+  待 locator 补齐后纳入。
