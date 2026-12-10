@@ -170,9 +170,9 @@
       </div>
       <div class="tier"><div class="tname">对接层</div>
         <div class="cells">
-          <div class="cell"><div class="ic">🔌</div><h4>adp.http</h4><p>REST / 接口系统</p></div>
-          <div class="cell"><div class="ic">🌐</div><h4>adp.browser</h4><p>只有网页的系统</p></div>
-          <div class="cell"><div class="ic">🗃️</div><h4>adp.db</h4><p>只读数据库</p></div>
+          <div class="cell"><div class="ic">🔌</div><h4>adp.feishu-base</h4><p>飞书多维表格</p></div>
+          <div class="cell"><div class="ic">🌐</div><h4>adp.http / browser</h4><p>接口 / 网页系统</p></div>
+          <div class="cell"><div class="ic">🗃️</div><h4>adp.http</h4><p>REST / CI / SVN</p></div>
           <div class="cell"><div class="ic">🏢</div><h4>业务系统</h4><p>数据本体所在</p></div>
         </div>
       </div>
@@ -184,7 +184,7 @@
   <!-- 9. 知识模型 -->
   <section class="slide" data-deck-label="知识模型">
     <p class="kicker">Knowledge Model · 元数据模型</p>
-    <h2 class="h2">7 类实体 + 7 种关系边</h2>
+    <h2 class="h2">7 类实体 + 9 种关系边</h2>
     <div class="card mt-l" style="padding:4px 12px">
       <table class="t">
         <thead><tr><th>实体</th><th>作用</th><th>关键字段</th></tr></thead>
@@ -200,7 +200,7 @@
       </table>
     </div>
     <div class="edge-row">
-      <span class="pill pill-accent">located_in</span><span class="pill pill-accent">produces</span><span class="pill pill-accent">consumes</span><span class="pill pill-accent">derived_from</span><span class="pill pill-accent">validates</span><span class="pill pill-accent">supersedes</span><span class="pill pill-accent">documented_by</span>
+      <span class="pill pill-accent">located_in</span><span class="pill pill-accent">produces</span><span class="pill pill-accent">consumes</span><span class="pill pill-accent">derived_from</span><span class="pill pill-accent">references（可双向）</span><span class="pill pill-accent">validates</span><span class="pill pill-accent">supersedes</span><span class="pill pill-accent">documented_by</span><span class="pill pill-accent">feeds</span>
     </div>
     <p class="note-line">数据流转与血缘全部表达为有向边 —— 影响面分析 = 图遍历，而不是靠猜。</p>
     <div class="notes">实体只有 7 类、边只有 7 种，这是刻意的：原语少，整个模型能塞进任意模型的上下文，Agent 零门槛上手。血缘边是关键，它让"这份报告的数据从哪来""改这个接口影响哪些用例"变成图遍历问题。</div>
@@ -229,7 +229,8 @@
       <div class="glass-card green"><span class="icon">📊</span><h3>取数分析出报告</h3><p>血缘边告诉 Agent 哪些数据源要合并，报告登记外链并记录引用来源。</p></div>
       <div class="glass-card warm"><span class="icon">🧠</span><h3>辅助设计决策</h3><p>沿 validates / feeds 边算影响面：改一个接口，牵动哪些用例和报表。</p></div>
     </div>
-    <div class="notes">前三个是"问答"，后三个是"动手"。注意第五个：没有血缘边，Agent 根本不知道两个数据源要 join——这正是关系知识的价值。</div>
+    <p class="note-line">以上全部真实跑通：周报流程（flow.dms.weekly-report）每周按进度表现场生成；网页体验台（demo_client，17 个推荐问题）已部署公网，六组场景一键演示。</p>
+    <div class="notes">前三个是"问答"，后三个是"动手"。注意第五个：没有血缘边，Agent 根本不知道两个数据源要 join——这正是关系知识的价值。周报是真实案例：从 2846 条进度记录筛本周、关联提测单、按管理员纠正过的模版输出，每次纠正都回灌知识库。</div>
   </section>
 
   <!-- 12. 调用链 -->
@@ -240,22 +241,22 @@
       <div class="dots"><span></span><span></span><span></span></div>
       <div class="title">agent-trace.log</div>
     </div>
-    <div class="cyber-code"><span class="prompt">问：这份缺陷周报的数据是哪来的？</span>
+    <div class="cyber-code"><span class="prompt">问：这份提测单的数据是哪来的？</span>
 
-<span class="cmt"># 1. 检索：周报登记在哪</span>
-<span class="kw">→</span> <span class="fn">kb_search</span>(<span class="str">"缺陷周报"</span>)
-<span class="hl">  ✓ art.report.weekly</span>
+<span class="cmt"># 1. 检索：提测单登记在哪</span>
+<span class="kw">→</span> <span class="fn">kb_search</span>(<span class="str">"提测单"</span>)
+<span class="hl">  ✓ art.dms.submission-form（可导出的提测单产物）</span>
 
-<span class="cmt"># 2. 血缘：沿 derived_from 边走图</span>
-<span class="kw">→</span> <span class="fn">kb_trace</span>(<span class="var">id</span>=<span class="str">"art.report.weekly"</span>, <span class="var">edge</span>=<span class="str">"derived_from"</span>)
-<span class="hl">  ✓ ds.web.defect-list → src.web.admin</span>
-<span class="hl">  ✓ ds.tms.defect-sync（需 join 补充字段）</span>
+<span class="cmt"># 2. 血缘：沿 produces / located_in 边走图</span>
+<span class="kw">→</span> <span class="fn">kb_trace</span>(<span class="var">id</span>=<span class="str">"art.dms.submission-form"</span>)
+<span class="hl">  ✓ ◄─produces── ds.dms.test-activities（测试活动跟踪表）</span>
+<span class="hl">  ✓ ds.dms.test-activities ─located_in─► src.platform.dms（飞书 Base）</span>
 
 <span class="cmt"># 3. 取数：按登记的取数方式现场调用</span>
-<span class="kw">→</span> <span class="fn">data_fetch</span>(<span class="str">"ds.web.defect-list"</span>, {<span class="var">since</span>: <span class="str">"7d"</span>})
-<span class="cmt">  经 adp.browser 现取真实数据，知识库不落盘</span></div>
-    <p class="note-line">全程服务层没有碰任何缺陷数据本体 —— 它只是在知识库的索引和图上"走路"。</p>
-    <div class="notes">三步：先在索引里找到登记，再在图上追血缘，最后拿着"路条"去业务系统取真数据。第二步是精髓：它让 Agent 知道光抓页面不够，还要 join 同步表的字段。</div>
+<span class="kw">→</span> <span class="fn">data_fetch</span>(<span class="str">"ds.dms.test-activities"</span>)
+<span class="cmt">  经 adp.feishu-base 现取真实记录，知识库不落盘</span></div>
+    <p class="note-line">全程服务层没有碰任何提测数据本体 —— 它只是在知识库的索引和图上"走路"。</p>
+    <div class="notes">三步：先在索引里找到登记，再在图上追血缘，最后拿着"路条"去业务系统取真数据。这是本系统的真实调用链（非示意）——每周真实取数上千条记录都走这条路。</div>
   </section>
 
   <!-- 13. Agent 自维护 -->
@@ -269,7 +270,8 @@
       <div class="mx"><span class="tag">Manifest</span><h4>入口说明书</h4><p>manifest.yaml 让 Agent 零上下文上手</p></div>
       <div class="mx"><span class="tag">Fail-Safe</span><h4>失败显式化</h4><p>stale / unknown / needs_confirm 三种显式状态</p></div>
       <div class="mx"><span class="tag">Provenance</span><h4>原文留档</h4><p>source_quote 永不可改，抽错了能对账</p></div>
-      <div class="mx"><span class="tag">Healthcheck</span><h4>自主保鲜</h4><p>定期比对真实系统 schema 与本地快照：新增字段自动吸收，破坏性变更标 stale 报告</p></div>
+      <div class="mx"><span class="tag">Healthcheck</span><h4>自主保鲜</h4><p>每日 09:00 定时比对真实系统 schema 与本地快照：新增字段自动吸收，破坏性变更标 stale 报告</p></div>
+      <div class="mx"><span class="tag">Tested</span><h4>测试体系守护</h4><p>L0 冒烟 / L1 单元+接口 / L2 系统 35 断言 + kb_lint 8 项自检；修复过的 bug 必须固化为断言</p></div>
     </div>
     <div class="matrix-foot">
       <p class="dim" style="max-width:56ch;line-height:1.6">"自主维护"的三层含义：① Agent 是写入的一等公民——用户说需求，Agent 完成录入、更新、校验的全部执行；② 自主不等于放任——每一步都被门禁拦截和留痕，错了可审计、可回查；③ 自主保鲜——健康检查让知识库自己发现"数据变了"。推断与事实分层，推断出的关系必须人工确认才能转正，防止错误知识被反复引用后固化成"事实"。</p>
@@ -284,58 +286,58 @@
       <p class="kicker anim-fade-down" data-anim="fade-down">Section · 04</p>
       <h1 class="h1 anim-rise-in" data-anim="rise-in" style="font-size:104px">落地与<span class="gradient-text">资源</span></h1>
       <div class="divider-accent" style="margin:24px auto"></div>
-      <p class="lede" style="margin:0 auto">冷启动七步、五个阶段，每个阶段都有可验证的成果。</p>
+      <p class="lede" style="margin:0 auto">四个阶段全部交付，系统在真实运行——这一章讲落地现状与扩展诉求。</p>
     </div>
     <div class="notes">最后一章讲怎么开始、需要什么、第一个可验证成果是什么。</div>
   </section>
 
   <!-- 15. 路线图 -->
   <section class="slide" data-deck-label="实施路线">
-    <p class="kicker">Roadmap · 实施阶段</p>
-    <h2 class="h2">每个阶段都有一个可验证成果</h2>
+    <p class="kicker">Roadmap · 落地现状</p>
+    <h2 class="h2">M1–M4 已全部落地，系统在真实运行</h2>
     <div class="rm">
       <div class="col now">
-        <span class="tag">NOW · M1 骨架</span>
+        <span class="tag">DONE · M1 骨架</span>
         <h4>能登记、能自检</h4>
-        <ul><li>目录结构 + schema 校验</li><li>登记 2~3 个真实源与数据集</li><li>Agent 可维护性基线：manifest / lint / summary / 权限分级</li></ul>
+        <ul><li>目录结构 + schema 校验</li><li>manifest / lint / summary / 权限分级</li><li>G1–G6 六道门禁全量生效</li></ul>
       </div>
-      <div class="col">
-        <span class="tag">NEXT · M2 可答可录</span>
+      <div class="col now">
+        <span class="tag">DONE · M2 可答可录</span>
         <h4>Agent 能回答、能录入</h4>
-        <ul><li>kb.search / get / trace / howto</li><li>自然语言录入：候选 → 确认 → 落盘</li><li>验证：Agent 独立回答"介绍现状 / 如何测试"</li></ul>
+        <ul><li>kb.search / get / trace / howto</li><li>口述录入：留档 → 提案 → 确认落盘</li><li>提测流程、周报流程已留档可查</li></ul>
       </div>
-      <div class="col">
-        <span class="tag">M3 可取</span>
+      <div class="col now">
+        <span class="tag">DONE · M3 可取</span>
         <h4>能取到真实数据</h4>
-        <ul><li>首批适配器：HTTP / 浏览器</li><li>data.fetch 跑通真实取数</li><li>健康检查与 stale 标记</li></ul>
+        <ul><li>飞书适配器跑通，10 张 DMS 表登记</li><li>每日健康检查 + stale 自动标记</li><li>条件查询 / 自动分页聚合</li></ul>
       </div>
-      <div class="col">
-        <span class="tag">LATER · M4 / M5</span>
+      <div class="col now">
+        <span class="tag">DONE · M4 能执行</span>
         <h4>能执行、能出报告</h4>
-        <ul><li>任务模板 + task.run + 审计</li><li>报告登记与文档视图生成</li><li>复盘回灌形成闭环</li></ul>
+        <ul><li>任务模板 + task.run + 全程审计</li><li>周报按流程真实生成</li><li>网页体验台已部署上线</li></ul>
       </div>
     </div>
-    <p class="note-line">冷启动七步：盘点源 → 盘点数据点 → 梳理流程 → 画关系 → 建适配器 → 沉淀任务 → 让 Agent 试答找缺口。</p>
-    <div class="notes">M1 就能看到东西：两三个真实数据源登记完，Agent 就能回答"我们有哪些系统、数据在哪"。不需要等全部做完才有价值。</div>
+    <p class="note-line">现状：29 个知识条目 · 39 条关系边 · 15 个 MCP 工具 · 网页体验台与 README 展示页均已部署公网可访问 · L0–L2 测试 + 每日健康检查持续运行。</p>
+    <div class="notes">重点：这不是提案阶段的规划图，而是已交付的现状。每个阶段都有真实成果可现场演示——介绍现状、口述录入、真实取数、任务执行、周报生成，全部在真实系统上跑通。</div>
   </section>
 
   <!-- 16. 资源需求 -->
   <section class="slide" data-deck-label="资源需求">
     <p class="kicker">The Ask · 资源需求</p>
-    <h2 class="h2">需要的资源与三个决策</h2>
+    <h2 class="h2">扩展所需的支持与三个决策</h2>
     <div class="ask-grid anim-stagger-list" data-anim-target>
       <div class="card"><div class="ic">👤</div><h4>人</h4>
-        <ul><li>1 名开发：服务层与适配器</li><li>1 名测试专家：知识录入与确认</li><li>投入比例待确认</li></ul></div>
-      <div class="card"><div class="ic">🔑</div><h4>权限</h4>
-        <ul><li>业务系统只读凭据</li><li>外部 secret 存放位置</li><li>网页后台的自动化访问许可</li></ul></div>
+        <ul><li>系统骨架与运行已就绪，无需新开发投入</li><li>各域专家口述本域流程即可录入</li><li>管理员负责确认与审批</li></ul></div>
+      <div class="card"><div class="ic">🔑</div><h4>权限（P0 待补）</h4>
+        <ul><li>TQZD 组织入口与只读凭据</li><li>GitLab 测试组仓库 / Jenkins 入口</li><li>需求文档 / 提测单归档路径确认</li></ul></div>
       <div class="card"><div class="ic">✅</div><h4>决策</h4>
-        <ul><li>确认 MCP 接入协议</li><li>确认 Agent 写入权限矩阵</li><li>选定首个落地任务（建议只读报表取数）</li></ul></div>
+        <ul><li>确认 MCP 接入作为标准协议推广</li><li>确认 Agent 写入权限矩阵（已上线）</li><li>选定下一个接入域（建议缺陷域 TQZD）</li></ul></div>
     </div>
     <div class="ask-bar">
-      <b>首个可验证成果：</b>M1 骨架 + 一次真实口述录入 + Agent 独立回答"介绍现状 / 如何测试"。<br>
-      <span class="dim" style="font-size:15px">边界：不替代现有测试平台 · 不存业务数据 · v1 不做 Web UI。</span>
+      <b>首个可验证成果已达成：</b>口述录入提测/周报流程 + Agent 独立回答现状/方法 + 真实取数与任务执行，均已现场可演示。<br>
+      <span class="dim" style="font-size:15px">边界：不替代现有测试平台 · 不存业务数据本体 · Agent 写操作全程门禁与审计。</span>
     </div>
-    <div class="notes">把话说明白：这不是要替换现有平台，也不需要业务系统改造；需要的是两个人、只读凭据和三个决策。第一个成果是"Agent 能独立回答现状和方法"，这个可以在 M1 结束时就演示。</div>
+    <div class="notes">话术调整：系统已经跑起来了，现在的诉求不是"立项开发"，而是"扩展接入"——给我 TQZD、GitLab、Jenkins 的只读凭据和入口，就能把缺陷域、代码域、流水线域纳入同一张地图。</div>
   </section>
 
   <!-- 17. 谢谢 -->

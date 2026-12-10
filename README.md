@@ -161,9 +161,10 @@ server/                    服务层（Python）
 ├── test_kb_core.py / test_kb_data.py / test_kb_task.py   L1 单元测试
 ├── test_system.py         L2 系统测试（真实 stdio MCP 全链路 + 真实飞书）
 ├── test_mcp_client.py     L0 冒烟测试
-└── demo_server.py / demo_agent.py                          演示链路（页面在 demo_client/）
+└── test_mcp_client.py     L0 冒烟测试
 
-demo_client/                网页体验台（demo_client.html + README，由 demo_server.py 托管）
+demo/                       网页演示链路（demo_server.py + demo_agent.py + test_demo_api.py）
+demo_client/                网页体验台（demo_client.html + README，由 demo/demo_server.py 托管）
 
 adapters/                  对接插件实现
 ├── base.py                插件基类与注册
@@ -228,6 +229,7 @@ python server/test_kb_data.py    # L1 单元：取数门禁（G5/G6）
 python server/test_kb_task.py    # L1 单元：任务门禁（G4/G5）
 python server/test_system.py     # L2 系统：真实 MCP 全链路 + 真实飞书（约 7 分钟）
 python server/test_mcp_client.py # L0 冒烟：接入演示链路
+python demo/test_demo_api.py    # L1 接口：demo_server REST 接口（对应 demo_client 推荐问题组；--full 追加 task_run/chat）
 ```
 
 分层原则：门禁负路径先在 L1 用 mock KB 覆盖，再由 L2 用真实 KB 验证拒绝语义；L2 不向 KB 实体写任何内容；修复过的 bug 必须固化为断言。

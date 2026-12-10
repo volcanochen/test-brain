@@ -15,7 +15,7 @@ import urllib.request
 from pathlib import Path
 
 import sys
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
 
 import kb_core  # noqa: E402
 import kb_data  # noqa: E402
@@ -34,7 +34,8 @@ SYSTEM = """你是 Test Brain 的问答 Agent。Test Brain 是一个"数据地�
 - kb_search / kb_get / kb_trace / kb_howto / kb_gaps：条目检索、详情、血缘、SOP、缺口
 - data_schema：查 dataset 有哪些字段（字段名/类型/枚举）——**做条件查询前必须先调它确认字段名**
 - data_query：按条件查真实记录（如按类型 is、按时间 isGreater）。conditions 的 field_name
-  必须与 data_schema 返回的字段名完全一致；日期字段 value 传毫秒时间戳
+  必须与 data_schema 返回的字段名完全一致；**日期字段 value 直接传 ["YYYY-MM-DD"]
+  日期字符串**（服务端自动转毫秒），不要自己计算毫秒时间戳——手算时间戳极易算错年份/时区
 - data_fetch：无条件地取最新几条看看
 - task_list / task_preview / task_run：执行任务（run 前必须 preview 拿 token）
 - kb_ingest：口述录入
@@ -56,8 +57,8 @@ SYSTEM = """你是 Test Brain 的问答 Agent。Test Brain 是一个"数据地�
   → 从返回字段中确认类型字段与时间字段名
   data_query {"dataset_id": "ds.dms.test-activities", "conditions": [
       {"field_name": "<类型字段>", "operator": "is", "value": ["集成测试"]},
-      {"field_name": "<时间字段>", "operator": "isGreater", "value": ["<本月1日的毫秒时间戳>"]},
-      {"field_name": "<时间字段>", "operator": "isLess", "value": ["<下月1日的毫秒时间戳>"]}]}
+      {"field_name": "<时间字段>", "operator": "isGreater", "value": ["<本月1日，如 2026-12-01>"]},
+      {"field_name": "<时间字段>", "operator": "isLess", "value": ["<下月1日，如 2027-01-01>"]}]}
   → 汇总返回记录回答（给出提测名称、时间等关键列）"""
 
 def _system():
@@ -79,7 +80,7 @@ TOOLS_SPEC = [
     {"type": "function", "function": {"name": "task_preview", "description": "干跑任务，返回 preview_token（run 前必调）", "parameters": {"type": "object", "properties": {"id": {"type": "string"}}, "required": ["id"]}}},
     {"type": "function", "function": {"name": "task_run", "description": "执行任务（需 preview_token）", "parameters": {"type": "object", "properties": {"id": {"type": "string"}, "preview_token": {"type": "string"}}, "required": ["id", "preview_token"]}}},
     {"type": "function", "function": {"name": "data_schema", "description": "查看 dataset 的字段清单（字段名/类型/枚举），用于确定过滤条件里的准确字段名。查数据前如果不确定字段名，先调这个", "parameters": {"type": "object", "properties": {"dataset_id": {"type": "string"}}, "required": ["dataset_id"]}}},
-    {"type": "function", "function": {"name": "data_query", "description": "按条件查询 dataset 的真实记录（支持字段过滤）。conditions 每项含 field_name、operator(is/contains/isGreater/isLess/isEmpty/isNotEmpty)、value 数组", "parameters": {"type": "object", "properties": {"dataset_id": {"type": "string"}, "conditions": {"type": "array", "items": {"type": "object", "properties": {"field_name": {"type": "string"}, "operator": {"type": "string"}, "value": {"type": "array"}}}}, "conjunction": {"type": "string", "enum": ["and", "or"]}, "page_size": {"type": "integer"}}, "required": ["dataset_id", "conditions"]}}},
+    {"type": "function", "function": {"name": "data_query", "description": "按条件查询 dataset 的真实记录（支持字段过滤）。conditions 每项含 field_name、operator(is/contains/isGreater/isLess/isEmpty/isNotEmpty)、value 数组。日期字段 value 直接传 YYYY-MM-DD 字符串（自动转毫秒），禁止手算时间戳", "parameters": {"type": "object", "properties": {"dataset_id": {"type": "string"}, "conditions": {"type": "array", "items": {"type": "object", "properties": {"field_name": {"type": "string"}, "operator": {"type": "string"}, "value": {"type": "array"}}}}, "conjunction": {"type": "string", "enum": ["and", "or"]}, "page_size": {"type": "integer"}}, "required": ["dataset_id", "conditions"]}}},
 ]
 
 
@@ -162,23 +163,109 @@ def _llm(messages, model, base=None):
     return data
 
 
-def chat(question: str, model: str = DEFAULT_MODEL, base: str | None = None) -> dict:
-    """Agent 主循环。base 可覆盖 LM Studio 地址（OpenAI 兼容 /chat/completions 完整 URL）。"""
+def model_test(model: str = "", base: str | None = None) -> dict:
+    """模型连通性测试：普通对话 + 带 tools 各一发，返回耗时、回复与工具调用支持情况。"""
+    t0 = time.time()
+    url = _chat_url(base)
+    model = model or DEFAULT_MODEL
+
+    def _post(payload: dict, timeout: int) -> dict:
+        req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"),
+                                     method="POST", headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            return {"_error": f"HTTP {e.code}: {e.read().decode('utf-8', errors='replace')[:200]}"}
+        except Exception as e:
+            return {"_error": str(e)}
+        if "choices" not in data:
+            return {"_error": f"响应缺 choices：{json.dumps(data, ensure_ascii=False)[:200]}"}
+        return data
+
+    plain = _post({"model": model, "messages": [{"role": "user", "content": "请只回复两个字：正常"}],
+                   "temperature": 0.1}, 180)
+    if "_error" in plain:
+        return {"ok": False, "model": model, "error": plain["_error"]}
+    reply = (plain["choices"][0]["message"].get("content") or "").strip()[:50]
+
+    tools = _post({"model": model,
+                   "messages": [{"role": "user", "content": "调用 kb_summary 工具查看知识库全貌"}],
+                   "tools": TOOLS_SPEC, "temperature": 0.1}, 180)
+    if "_error" in tools:
+        return {"ok": False, "model": model, "reply": reply,
+                "error": f"工具调用测试失败：{tools['_error']}"}
+    has_calls = bool(tools["choices"][0]["message"].get("tool_calls"))
+    return {"ok": True, "model": model, "reply": reply,
+            "latency_ms": int((time.time() - t0) * 1000),
+            "supports_tools": has_calls,
+            "note": "" if has_calls else "该模型未发起工具调用，工具类演示用例可能只出文字答案"}
+
+
+def _with_totals(result: dict, llm_calls: list, t_start: float) -> dict:
+    """汇总资源消耗：每次 LLM 调用 + 工具调用 + 总计。"""
+    tool_ms = sum(s.get("ms", 0) for s in result.get("steps", []))
+    pt = sum(c.get("prompt_tokens") or 0 for c in llm_calls)
+    ct = sum(c.get("completion_tokens") or 0 for c in llm_calls)
+    tt = sum(c.get("total_tokens") or 0 for c in llm_calls)
+    llm_ms = sum(c.get("latency_ms") or 0 for c in llm_calls)
+    result["llm_calls"] = llm_calls
+    result["total"] = {"wall_ms": int((time.time() - t_start) * 1000), "llm_ms": llm_ms,
+                       "prompt_tokens": pt, "completion_tokens": ct, "total_tokens": tt,
+                       "llm_rounds": len(llm_calls),
+                       "tool_calls": len(result.get("steps", [])), "tool_ms": tool_ms}
+    return result
+
+
+def _client_gone(conn) -> bool:
+    """客户端已断开？（轮间检查，避免被遗弃的请求继续烧模型）"""
+    if conn is None:
+        return False
+    try:
+        import select
+        r, _, _ = select.select([conn], [], [], 0)
+        if not r:
+            return False
+        import socket as _s
+        return conn.recv(1, _s.MSG_PEEK) == b""  # 可读但读到 EOF = 对端已关闭
+    except Exception:
+        return True
+
+
+def chat(question: str, model: str = DEFAULT_MODEL, base: str | None = None,
+         conn=None) -> dict:
+    """Agent 主循环。base 可覆盖 LM Studio 地址（OpenAI 兼容 /chat/completions 完整 URL）。
+    全程记录每次 LLM 调用与工具调用的耗时/token，返回 llm_calls 与 total 资源总结。"""
+    t_start = time.time()
     msgs = [{"role": "system", "content": _system()}, {"role": "user", "content": question}]
     steps = []
+    llm_calls = []
     for _ in range(8):  # 最多 8 轮工具循环
+        if llm_calls and _client_gone(conn):
+            # 客户端（页面刷新/关闭/新会话）已断开：立刻终止，不再消耗模型
+            return _with_totals({"answer": "（客户端已断开，Agent 循环提前终止）",
+                                 "steps": steps, "rounds": len(steps)}, llm_calls, t_start)
         t0 = time.time()
         resp = _llm(msgs, model, base)
+        u = resp.get("usage") or {}
+        llm_calls.append({"round": len(llm_calls) + 1, "latency_ms": int((time.time() - t0) * 1000),
+                          "prompt_tokens": u.get("prompt_tokens"),
+                          "completion_tokens": u.get("completion_tokens"),
+                          "total_tokens": u.get("total_tokens")})
         msg = resp["choices"][0]["message"]
         calls = msg.get("tool_calls") or []
         if not calls:
-            return {"answer": msg.get("content", "（模型未返回内容）"),
-                    "steps": steps, "rounds": len(steps)}
+            # 推理模型可能只返回 reasoning_content 而 content 为空/None——逐级兜底
+            answer = (msg.get("content") or msg.get("reasoning_content")
+                      or "").strip() or "（模型未返回文字内容，请换模型或重试）"
+            return _with_totals({"answer": answer, "steps": steps, "rounds": len(steps)},
+                                llm_calls, t_start)
         msgs.append(msg)
         for c in calls:
             fn, args = c["function"]["name"], json.loads(c["function"].get("arguments") or "{}")
+            tc0 = time.time()
             result = _exec_tool(fn, args)
-            ms = int((time.time() - t0) * 1000)
+            ms = int((time.time() - tc0) * 1000)
             steps.append({"tool": fn, "args": args, "ms": ms,
                           "ok": result.get("ok", False),
                           "denied": result.get("denied", False),
@@ -187,9 +274,17 @@ def chat(question: str, model: str = DEFAULT_MODEL, base: str | None = None) -> 
             msgs.append({"role": "tool", "tool_call_id": c["id"],
                          "content": json.dumps(result, ensure_ascii=False, default=str)[:4000]})
     # 达到轮次上限：强制无工具收尾，让模型基于已收集的结果作答
+    if _client_gone(conn):
+        return _with_totals({"answer": "（客户端已断开，Agent 循环提前终止）",
+                             "steps": steps, "rounds": len(steps)}, llm_calls, t_start)
     msgs.append({"role": "user", "content": "请基于以上工具返回的结果直接给出最终回答，不要再调用工具。"})
+    t0 = time.time()
     resp = _llm_plain(msgs, model, base)
-    return {"answer": resp, "steps": steps, "rounds": len(steps)}
+    llm_calls.append({"round": len(llm_calls) + 1, "latency_ms": int((time.time() - t0) * 1000),
+                      "prompt_tokens": None, "completion_tokens": None, "total_tokens": None,
+                      "note": "收尾轮（_llm_plain 不解析 usage）"})
+    return _with_totals({"answer": resp, "steps": steps, "rounds": len(steps)},
+                        llm_calls, t_start)
 
 
 def _llm_plain(messages, model, base=None):
@@ -199,7 +294,10 @@ def _llm_plain(messages, model, base=None):
                                  headers={"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=300) as resp:
-            return json.loads(resp.read().decode("utf-8"))["choices"][0]["message"].get("content", "")
+            data = json.loads(resp.read().decode("utf-8"))
+        msg = data["choices"][0]["message"]
+        return ((msg.get("content") or msg.get("reasoning_content") or "").strip()
+                or "（模型未返回文字内容）")
     except Exception as e:
         return f"（生成回答失败：{e}）"
 

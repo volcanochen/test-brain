@@ -8,17 +8,22 @@
 （G4/G5/G6），审计同样落 kb/runs/。
 """
 import json
+import os
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
 
 import kb_core
 import kb_data
 import kb_task
 import demo_agent
+
+DEMO_VERSION = "1.4.5"
+STARTED_AT = time.strftime("%Y-%m-%d %H:%M:%S")
 
 KB_DIR = Path(__file__).resolve().parent.parent / "kb"
 PAGE = Path(__file__).resolve().parent.parent / "demo_client" / "demo_client.html"
@@ -62,6 +67,7 @@ class Handler(BaseHTTPRequestHandler):
             html = PAGE.read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")  # 防浏览器缓存旧版页面
             self.send_header("Content-Length", str(len(html)))
             self.end_headers()
             self.wfile.write(html)
@@ -70,6 +76,10 @@ class Handler(BaseHTTPRequestHandler):
         def run():
             if p == "/api/summary":
                 _resp(self, {"ok": True, "data": kb_core.kb_summary(kb_dir=KB_DIR)})
+            elif p == "/api/meta":
+                _resp(self, {"ok": True, "data": {"version": DEMO_VERSION,
+                                                  "started_at": STARTED_AT,
+                                                  "pid": os.getpid()}})
             elif p == "/api/gaps":
                 _resp(self, {"ok": True, "data": kb_core.kb_gaps(kb_dir=KB_DIR)})
             elif p == "/api/task_list":
@@ -126,10 +136,13 @@ class Handler(BaseHTTPRequestHandler):
                     body["id"], body.get("params") or {},
                     body.get("preview_token", ""), body.get("confirm_steps"),
                     agent=body.get("agent", "demo-web"), kb_dir=KB_DIR)})
+            elif p == "/api/model_test":
+                _resp(self, {"ok": True, "data": demo_agent.model_test(
+                    body.get("model") or "", body.get("base"))})
             elif p == "/api/chat":
                 _resp(self, {"ok": True, "data": demo_agent.chat(
                     body["question"], body.get("model") or demo_agent.DEFAULT_MODEL,
-                    body.get("base"))})
+                    body.get("base"), conn=self.connection)})
             elif p == "/api/models":
                 import urllib.request
                 from urllib.parse import parse_qs
