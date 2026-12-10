@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """kb.lint —— 知识库自检（A1）。
 检查项：id 唯一、schema 字段合规、引用可解析、孤儿条目、关系环、
-stale 覆盖（status=stale 的 dataset 必须有 captured_at 说明）、缺 source_quote。
+stale 覆盖（status=stale 的 dataset 必须有 captured_at 说明）、缺 source_quote、
+快照一致性（schema-snapshots 基线与 dataset id 一一对应，改名需同步迁移快照）。
 Agent 每次改完 KB 必须本工具通过才算完成；kb.propose 落盘前也调用本模块。
 
 用法：python server/kb_lint.py [--kb <kb 目录>] [--quiet]
@@ -253,6 +254,22 @@ def main():
         if data.get("type") == "dataset" and data.get("status") == "stale":
             if not data.get("stale_reason"):
                 lint.error(f"{path.name}:{data.get('id')}: dataset 标记 stale 但缺 stale_reason")
+
+    # 7) 快照一致性：schema-snapshots 基线按 dataset id 命名，改名（id 变更）必须同步迁移，
+    #    否则每日健康检查对新 id 找不到基线，会误走“首次建基线”分支，captured_at 不再回写
+    #    且不写比对日志（2026-12-10 TMS→DMS 改名事故）。
+    snap_dir = kb_dir / "runs" / "schema-snapshots"
+    if snap_dir.exists():
+        ds_ids = {eid for eid, (etype, _) in entries.items() if etype == "dataset"}
+        snap_ids = {p.stem for p in snap_dir.glob("*.json")}
+        for sid in sorted(snap_ids - ds_ids):
+            lint.warn(f"schema-snapshots/{sid}.json 没有对应的 dataset 条目"
+                      f"（疑似改名后未迁移快照，确认新 id 基线就绪后可删除此孤儿快照）")
+        for did in sorted(ds_ids):
+            loc = (data_cache.get(did) or {}).get("locator") or {}
+            if loc.get("base_token") and loc.get("table_id") and did not in snap_ids:
+                lint.warn(f"dataset {did}: 有定位符但缺 schema 基线快照"
+                          f"（下次健康检查将按首次建基线处理，该轮不回写 captured_at）")
 
     # 输出
     if not args.quiet:

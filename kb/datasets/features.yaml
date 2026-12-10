@@ -91,7 +91,7 @@ schema_summary:
   field_id: fldqL9Utw2
   type: text
 freshness: realtime
-captured_at: '2026-12-09T10:03:22+08:00'
+captured_at: '2026-12-10T17:36:34+08:00'
 status: active
 record_count: 156
 fetch_via: adp.feishu-base.feishu_base_list_records

@@ -62,7 +62,7 @@ schema_summary:
   type: link
   link_table: tblRGxsznqwQE2mb
 freshness: realtime
-captured_at: '2026-12-09T10:03:24+08:00'
+captured_at: '2026-12-10T17:36:37+08:00'
 status: active
 record_count: 2846
 fetch_via: adp.feishu-base.feishu_base_list_records

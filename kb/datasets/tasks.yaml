@@ -175,7 +175,7 @@ schema_summary:
   - 指导
   - 适配开发
 freshness: realtime
-captured_at: '2026-12-09T10:03:27+08:00'
+captured_at: '2026-12-10T17:36:41+08:00'
 status: active
 record_count: 790
 fetch_via: adp.feishu-base.feishu_base_list_records

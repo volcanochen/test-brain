@@ -21,7 +21,7 @@ import kb_task
 import demo_agent
 
 KB_DIR = Path(__file__).resolve().parent.parent / "kb"
-PAGE = Path(__file__).resolve().parent / "demo_client.html"
+PAGE = Path(__file__).resolve().parent.parent / "demo_client" / "demo_client.html"
 PORT = 8765
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -33,7 +33,7 @@ def _body(handler) -> dict:
 
 
 def _resp(handler, obj, status=200):
-    data = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+    data = json.dumps(obj, ensure_ascii=False, default=str).encode("utf-8")
     handler.send_response(status)
     handler.send_header("Content-Type", "application/json; charset=utf-8")
     handler.send_header("Content-Length", str(len(data)))

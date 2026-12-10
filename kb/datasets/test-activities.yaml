@@ -139,7 +139,7 @@ schema_summary:
   type: formula
   desc: 辅助筛选，统计口径见 formula 表达式
 freshness: realtime
-captured_at: '2026-12-09T10:03:28+08:00'
+captured_at: '2026-12-10T17:36:42+08:00'
 status: active
 record_count: 573
 fetch_via: adp.feishu-base.feishu_base_list_records

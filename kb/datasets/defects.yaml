@@ -182,7 +182,7 @@ schema_summary:
   field_id: fldfJdSOlM
   type: datetime
 freshness: realtime
-captured_at: '2026-12-09T10:03:21+08:00'
+captured_at: '2026-12-10T17:36:32+08:00'
 status: active
 record_count: 390
 fetch_via: adp.feishu-base.feishu_base_list_records

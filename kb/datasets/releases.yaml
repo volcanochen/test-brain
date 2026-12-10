@@ -21,7 +21,7 @@ schema_summary:
   type: text
   desc: 所属产品（lookup 为测试产品ID）
 freshness: realtime
-captured_at: '2026-12-09T10:03:29+08:00'
+captured_at: '2026-12-10T17:36:38+08:00'
 status: active
 record_count: 479
 fetch_via: adp.feishu-base.feishu_base_list_records

@@ -10,6 +10,7 @@ Agent 循环：模型决定调用哪个 Test Brain 工具 → 服务端执行 �
 """
 import json
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -137,14 +138,28 @@ def _exec_tool(name: str, args: dict) -> dict:
         return {"ok": False, "error": str(e)}
 
 
+def _chat_url(base):
+    """兼容两种写法：完整 endpoint（.../v1/chat/completions）或 API 根（.../v1）。"""
+    url = base or LMSTUDIO
+    if not url.endswith("/chat/completions"):
+        url = url.rstrip("/") + "/chat/completions"
+    return url
+
+
 def _llm(messages, model, base=None):
-    url = (base or LMSTUDIO)
     payload = json.dumps({"model": model, "messages": messages,
                           "tools": TOOLS_SPEC, "temperature": 0.3}).encode("utf-8")
-    req = urllib.request.Request(url, data=payload, method="POST",
+    req = urllib.request.Request(_chat_url(base), data=payload, method="POST",
                                  headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=180) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=180) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", errors="replace")[:300]
+        raise RuntimeError(f"模型 API 返回 {e.code}：{detail}")
+    if "choices" not in data:
+        raise RuntimeError(f"模型 API 未返回 choices，原始响应：{json.dumps(data, ensure_ascii=False)[:300]}")
+    return data
 
 
 def chat(question: str, model: str = DEFAULT_MODEL, base: str | None = None) -> dict:
@@ -170,7 +185,7 @@ def chat(question: str, model: str = DEFAULT_MODEL, base: str | None = None) -> 
                           "summary": _summarize(fn, result),
                           "raw": result})
             msgs.append({"role": "tool", "tool_call_id": c["id"],
-                         "content": json.dumps(result, ensure_ascii=False)[:4000]})
+                         "content": json.dumps(result, ensure_ascii=False, default=str)[:4000]})
     # 达到轮次上限：强制无工具收尾，让模型基于已收集的结果作答
     msgs.append({"role": "user", "content": "请基于以上工具返回的结果直接给出最终回答，不要再调用工具。"})
     resp = _llm_plain(msgs, model, base)
@@ -180,7 +195,7 @@ def chat(question: str, model: str = DEFAULT_MODEL, base: str | None = None) -> 
 def _llm_plain(messages, model, base=None):
     payload = json.dumps({"model": model, "messages": messages,
                           "temperature": 0.3}).encode("utf-8")
-    req = urllib.request.Request(base or LMSTUDIO, data=payload, method="POST",
+    req = urllib.request.Request(_chat_url(base), data=payload, method="POST",
                                  headers={"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=300) as resp:

@@ -23,7 +23,7 @@ schema_summary:
   type: select
   desc: 适配系统（lookup 为适配系统字段）
 freshness: realtime
-captured_at: '2026-12-09T10:03:23+08:00'
+captured_at: '2026-12-10T17:36:35+08:00'
 status: active
 record_count: 120
 fetch_via: adp.feishu-base.feishu_base_list_records
