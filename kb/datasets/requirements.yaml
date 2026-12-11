@@ -136,10 +136,13 @@ schema_summary:
   type: updated_by
 freshness: realtime
 captured_at: '2026-12-10T17:36:39+08:00'
-status: active
+status: stale
 record_count: 206
 fetch_via: adp.feishu-base.feishu_base_list_records
 doc: 需求主表。配套「需求管理状态 v0.1」配置表(7 行)。另有「需求单（outsource requirement）」外包需求单表。
 source_quote: 原文未留档（本次为 API 观察登记）
 ingested_at: 2026-12-08
 schema_version: 1
+stale_reason: 'schema drifted: link_target_changed:累计工作量(PM); link_target_changed:累计工作量(PM);
+  link_target_changed:累计工作量(PM); link_target_changed:任务名; link_target_changed:任务名;
+  link_target_changed:任务名'

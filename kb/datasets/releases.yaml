@@ -22,10 +22,13 @@ schema_summary:
   desc: 所属产品（lookup 为测试产品ID）
 freshness: realtime
 captured_at: '2026-12-10T17:36:38+08:00'
-status: active
+status: stale
 record_count: 479
 fetch_via: adp.feishu-base.feishu_base_list_records
 doc: 发布版本主表。测试活动跟踪表的「测试对象」link 指向本表。
 source_quote: 原文未留档（本次为 API 观察登记）
 ingested_at: 2026-12-08
 schema_version: 1
+stale_reason: 'schema drifted: link_target_changed:所属产品分类; link_target_changed:所属产品分类;
+  link_target_changed:所属产品分类; link_target_changed:产品名称; link_target_changed:产品名称;
+  link_target_changed:产品名称'

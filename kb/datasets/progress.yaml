@@ -63,10 +63,16 @@ schema_summary:
   link_table: tblRGxsznqwQE2mb
 freshness: realtime
 captured_at: '2026-12-10T17:36:37+08:00'
-status: active
+status: stale
 record_count: 2846
 fetch_via: adp.feishu-base.feishu_base_list_records
 doc: 进度明细表（记录数最多的主表）。配套「冲刺表(63)」「项目表(87)」「流转记录表(107)」「提测延期分析表(21)」「工作量评估模型(ing)」「节假日表(39)」「加班记录表(21)」。
 source_quote: 原文未留档（本次为 API 观察登记）
 ingested_at: 2026-12-08
 schema_version: 1
+stale_reason: 'schema drifted: link_target_changed:需求名; link_target_changed:需求名; link_target_changed:需求名;
+  link_target_changed:项目名; link_target_changed:项目名; link_target_changed:项目名; link_target_changed:冲刺;
+  link_target_changed:冲刺; link_target_changed:冲刺; link_target_changed:任务名; link_target_changed:任务名;
+  link_target_changed:任务名; link_target_changed:需求; link_target_changed:需求; link_target_changed:需求;
+  link_target_changed:冲刺名; link_target_changed:冲刺名; link_target_changed:冲刺名; link_target_changed:项目;
+  link_target_changed:项目; link_target_changed:项目'

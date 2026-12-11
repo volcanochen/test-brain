@@ -140,7 +140,7 @@ schema_summary:
   desc: 辅助筛选，统计口径见 formula 表达式
 freshness: realtime
 captured_at: '2026-12-10T17:36:42+08:00'
-status: active
+status: stale
 record_count: 573
 fetch_via: adp.feishu-base.feishu_base_list_records
 doc: '测试提单主表，一次提测的完整流程跟踪（提测→测试→缺陷修复→发布报告→完成）。
@@ -156,3 +156,9 @@ schema_version: 1
 fields:
   doc: 提单主表，44 字段，一次提测全流程。澄清（管理员 2026-12-09）：不直接 lookup 测试用例，只能找到关联的测试活动记录表（ds.dms.activity-records），再从活动记录表关联到测试用例；包含待验证的功能（ds.dms.features）和缺陷（ds.dms.defects）；任务表（ds.dms.tasks）关联到本表；关联测试报告（art.dms.test-report，报告
     URL 字段）；可导出提测单（art.dms.submission-form）。
+stale_reason: 'schema drifted: link_target_changed:测试产品名称; link_target_changed:测试产品名称;
+  link_target_changed:测试产品名称; link_target_changed:测试对象名称; link_target_changed:测试对象名称;
+  link_target_changed:测试对象名称; link_target_changed:测试产品ID; link_target_changed:测试产品ID;
+  link_target_changed:测试产品ID; link_target_changed:产品名称; link_target_changed:产品名称;
+  link_target_changed:产品名称; link_target_changed:适配系统; link_target_changed:适配系统; link_target_changed:适配系统;
+  link_target_changed:三级分类; link_target_changed:三级分类; link_target_changed:三级分类'

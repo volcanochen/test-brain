@@ -22,7 +22,7 @@ import kb_data
 import kb_task
 import demo_agent
 
-DEMO_VERSION = "1.4.5"
+DEMO_VERSION = "1.4.6"
 STARTED_AT = time.strftime("%Y-%m-%d %H:%M:%S")
 
 KB_DIR = Path(__file__).resolve().parent.parent / "kb"

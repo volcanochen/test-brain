@@ -125,7 +125,8 @@ for task_name, items in groups.items():  # 只遍历本周进度涉及的任务
             continue
         seen_acts.add(uid)
         atype = ft(af.get("提测类型")).strip() or "未分类"
-        prod = ft(af.get("测试产品名称")).strip() or ft(af.get("产品名称")).strip() or "(产品名空)"
+        # 提测单条目表达格式：PH_TA_XXX (测试对象名称)——「测试对象名称」本身含英文缩写+版本号
+        prod = ft(af.get("测试对象名称")).strip() or ft(af.get("测试产品名称")).strip() or "(对象名空)"
         ta_map.setdefault((prod, atype), {}).setdefault(status, []).append(uid)
 
 print(f"\n===== 步骤3：本周任务关联的提测单（去重后 {len(seen_acts)} 单） =====")
@@ -138,12 +139,15 @@ for (prod, atype), st in sorted(ta_map.items()):
 print("\n===== 周报文本 =====")
 print(f"测试组周报（{mon} ~ {sun}）\n")
 print("一、本周提测单进展")
-# 按提测类型分组：完成集成测试 PH_TA_xxx（产品名），PH_TA_yyy（产品名），…；进行中…
+# 按提测类型分组：提测单条目表达格式 PH_TA_XXX (测试对象名称)，测试对象名称本身含英文缩写+版本号
+def ta_label(uid, prod):
+    return f"{uid} ({prod})"
+
 by_type = {}
 for (prod, atype), st in ta_map.items():
     for s, uids in st.items():
         for uid in uids:
-            by_type.setdefault((atype, s), []).append(f"{uid}（{prod}）")
+            by_type.setdefault((atype, s), []).append(ta_label(uid, prod))
 ta_summary = "；".join(
     f"{'完成' if s == '已完成' else s}{atype} " + ", ".join(by_type[(atype, s)])
     for (atype, s) in sorted(by_type)) + "；"

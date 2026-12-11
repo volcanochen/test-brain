@@ -176,7 +176,7 @@ schema_summary:
   - 适配开发
 freshness: realtime
 captured_at: '2026-12-10T17:36:41+08:00'
-status: active
+status: stale
 record_count: 790
 fetch_via: adp.feishu-base.feishu_base_list_records
 doc: 任务主表，与测试活动跟踪表通过「关联任务」link 字段双向关联。配套「外包工作状态 v0.1」「工单表（work order）」。
@@ -186,3 +186,8 @@ schema_version: 1
 fields:
   doc: 任务主表，与测试活动跟踪表通过「关联任务」link 字段双向关联。配套「外包工作状态 v0.1」「工单表（work order）」。任务条目通过「进度v2」link
     字段（fldPmxy3ht→tblA7VRmq10qb6Ow）关联进度表的一个或多个进度项，双向关联（管理员口述 2026-12-09，schema 观察佐证）。
+stale_reason: 'schema drifted: link_target_changed:关联测试对象名; link_target_changed:关联测试对象名;
+  link_target_changed:关联测试对象名; link_target_changed:冲刺名称; link_target_changed:冲刺名称;
+  link_target_changed:冲刺名称; link_target_changed:项目名; link_target_changed:项目名; link_target_changed:项目名;
+  link_target_changed:需求名; link_target_changed:需求名; link_target_changed:需求名; link_target_changed:已经花费(小时);
+  link_target_changed:已经花费(小时); link_target_changed:已经花费(小时)'

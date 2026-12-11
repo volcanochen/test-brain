@@ -150,17 +150,25 @@ def _chat_url(base):
 def _llm(messages, model, base=None):
     payload = json.dumps({"model": model, "messages": messages,
                           "tools": TOOLS_SPEC, "temperature": 0.3}).encode("utf-8")
-    req = urllib.request.Request(_chat_url(base), data=payload, method="POST",
-                                 headers={"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=180) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", errors="replace")[:300]
-        raise RuntimeError(f"模型 API 返回 {e.code}：{detail}")
-    if "choices" not in data:
-        raise RuntimeError(f"模型 API 未返回 choices，原始响应：{json.dumps(data, ensure_ascii=False)[:300]}")
-    return data
+    last_err = None
+    for attempt in range(2):  # LM Studio 引擎偶发 Channel Error，重试一次扛过瞬时故障
+        req = urllib.request.Request(_chat_url(base), data=payload, method="POST",
+                                     headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=180) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            if "choices" not in data:
+                raise RuntimeError(f"模型 API 未返回 choices，原始响应：{json.dumps(data, ensure_ascii=False)[:300]}")
+            return data
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", errors="replace")[:300]
+            last_err = RuntimeError(f"模型 API 返回 {e.code}：{detail}")
+        except RuntimeError as e:
+            last_err = e
+        except Exception as e:
+            last_err = RuntimeError(str(e))
+        time.sleep(5)
+    raise last_err
 
 
 def model_test(model: str = "", base: str | None = None) -> dict:

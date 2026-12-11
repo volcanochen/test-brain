@@ -183,7 +183,7 @@ schema_summary:
   type: datetime
 freshness: realtime
 captured_at: '2026-12-10T17:36:32+08:00'
-status: active
+status: stale
 record_count: 390
 fetch_via: adp.feishu-base.feishu_base_list_records
 doc: '缺陷登记主表。与测试活动跟踪表通过「缺陷发现」link 字段双向关联
@@ -194,3 +194,5 @@ doc: '缺陷登记主表。与测试活动跟踪表通过「缺陷发现」link 
 source_quote: 每个提单是一次从测试需求方提测，到测试组进行测试，到和研发修复缺陷，最后到发布报告，完成提测的完整流程的跟踪。
 ingested_at: 2026-12-08
 schema_version: 1
+stale_reason: 'schema drifted: link_target_changed:发现测试类型; link_target_changed:发现测试类型;
+  link_target_changed:发现测试类型'
